@@ -188,10 +188,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline
 .homeButton{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:15px;border:1px solid var(--line);padding:9px 16px;max-width:460px;width:100%;color:var(--text);background:linear-gradient(180deg,var(--card),var(--card2));font:600 12px Sora,system-ui,sans-serif;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff20}
 .homeButton svg{width:17px;height:17px;color:var(--teal)}
 .homeButton:active{transform:scale(.985)}
-.homeLayer{--hbg:#05090d;--hpanel:#101b24;--hline:#233941;--htext:#f0fafc;--hmute:#9eafb9;--haqua:#79e9c5;--hblue:#78baff;position:fixed;z-index:50;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#020508b8;backdrop-filter:blur(12px);opacity:0;pointer-events:none;transition:opacity .22s;overscroll-behavior:none}
-.homeLayer.on{opacity:1;pointer-events:auto}
-.homeWindow{position:absolute;left:50%;top:var(--home-center,50%);width:var(--home-width,min(82vw,460px));height:var(--home-height,min(74dvh,660px));max-width:calc(100% - 24px);max-height:calc(100dvh - 20px);display:flex;flex-direction:column;isolation:isolate;background:radial-gradient(ellipse at 2% 0%,#10555145,transparent 44%),radial-gradient(ellipse at 100% 5%,#123d784f,transparent 50%),linear-gradient(165deg,#08151b,#05090d 48%,#061012);color:var(--htext);border:1px solid #31505a;border-radius:28px;box-shadow:0 20px 100px #0008;transform:translate(-50%,calc(-50% + 12px));transition:transform .3s;overflow:hidden}
-.homeLayer.on .homeWindow{transform:translate(-50%,-50%)}
+.card.homeLayer{--hbg:#05090d;--hpanel:#101b24;--hline:#233941;--htext:#f0fafc;--hmute:#9eafb9;--haqua:#79e9c5;--hblue:#78baff;padding:0;background:#061012;border-color:#31505a;color:var(--htext)}
+.homeLayer[hidden],.homeClose[hidden]{display:none!important}
+.homeWindow{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;isolation:isolate;background:radial-gradient(ellipse at 2% 0%,#10555145,transparent 44%),radial-gradient(ellipse at 100% 5%,#123d784f,transparent 50%),linear-gradient(165deg,#08151b,#05090d 48%,#061012);color:var(--htext);border-radius:inherit;overflow:hidden}
+.homeButton[aria-current="page"]{border-color:var(--teal);color:var(--teal)}
 .homeHeader{display:flex;align-items:center;gap:11px;justify-content:space-between;padding:18px 20px 13px;border-bottom:1px solid #29454a99;flex-shrink:0}
 .homeBrand{display:flex;align-items:center;gap:10px}
 .homeMark{width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#0e8d95,#4268bc 56%,#73e7b1);box-shadow:inset 0 1px 1px #fff6,0 0 18px #47cfa838;color:white;font-size:22px}
@@ -268,8 +268,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline
 <main class="stage" id="stage" aria-label="AI workspaces"></main>
 <footer class="dock">
 <div class="steps" id="steps" aria-label="Milestone progression"></div>
-<button class="magic" id="magic" aria-describedby="holdTip" aria-keyshortcuts="H" title="Click to advance. Hold for 0.65 seconds, or press H for learning mode."><span class="lab" id="lab">Begin discovery</span><small id="hint">Ready · Claude</small></button>
-<button class="homeButton" id="homeBtn" aria-haspopup="dialog" aria-label="Open Magical Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10H15v-6H9v6H3z"/></svg>Home</button>
+<button class="magic" id="magic" aria-describedby="holdTip" aria-keyshortcuts="H" title="Click to advance. Hold for 0.65 seconds, or press H for learning mode."><span class="lab" id="lab">Sign in to begin</span><small id="hint">Home · Passwordless access</small></button>
+<button class="homeButton" id="homeBtn" aria-label="Show Magical Home workspace" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10H15v-6H9v6H3z"/></svg>Home</button>
 <div class="hold-tip" id="holdTip">Tap to advance · Hold to ask Perplexity</div>
 </footer>
 <div class="veil" id="veil"></div>
@@ -282,11 +282,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline
   <form class="ask" id="ask"><input id="question" placeholder="Ask what is happening…" autocomplete="off" aria-label="Your question"><button type="submit" aria-label="Send question">↑</button></form>
   <div class="learnfoot">Simulated educational answers · no project changes</div></section>
 </div>
-<div class="homeLayer" id="homeLayer" role="dialog" aria-modal="true" aria-label="Magical Home" inert>
+<div class="card homeLayer" id="homeLayer" role="region" aria-label="Magical Home workspace" hidden inert>
   <section class="homeWindow">
     <header class="homeHeader">
       <div class="homeBrand"><div class="homeMark" aria-hidden="true">✦</div><div><b>Magical Home</b><small id="homeSubtitle">Authenticator</small></div></div>
-      <button class="homeClose" id="closeHome" aria-label="Return to development">×</button>
+      <button class="homeClose" id="closeHome" aria-label="Return to last AI workspace" hidden>›</button>
     </header>
     <div class="homeScroll" id="homeScroll">
       <section class="hView" id="homeAuth">
@@ -451,9 +451,29 @@ function masterPrompt(m){
 }
 function roadmap(){
   const result= [
-    {...make('Claude','Begin discovery','Review the sample project brief. Establish objectives, user journeys and unresolved requirements.','Linear Prompt Machine will guide SaaS development through verified milestones. The sample project uses Next.js, Supabase, GitHub and Vercel. Core requirements and assumptions are documented.'),m:0},
-    {...make('Manus','Research requirements','Research comparable development tools and external dependencies relevant to the agreed project brief.','Sample research complete: the project needs persistent workflow state, independent acceptance testing and supported service integrations. External service access must be authorized.'),m:0},
-    {...make('Claude','Generate Master Blueprint','Use the approved discovery and research to generate the Master Blueprint, Seed Contract, architecture and functional requirements. Do not write code.','Master Blueprint and Seed Contract drafted. Scope, data ownership, architecture, milestones and verification boundaries are documented.'),m:0},
+    {...make('Claude','Generate Master Blueprint','The orchestrator is signed in and ready to begin. Use the sample Linear Prompt Machine product brief to generate the initial Master Blueprint. Establish objectives, user journeys, functional requirements, proposed architecture and open questions. Do not write application code.',[
+      'MASTER BLUEPRINT — LINEAR PROMPT MACHINE',
+      '',
+      'PRODUCT OBJECTIVE',
+      'Guide developers and non-developers through a strictly sequential SaaS development workflow. Produce one verified milestone at a time.',
+      '',
+      'USER JOURNEY',
+      'Sign in without a password, select a project, review the blueprint and authorize each AI handoff with the Magical Button. Hold the button for educational explanations.',
+      '',
+      'CORE REQUIREMENTS',
+      'Project and milestone state; prompt generation and handoffs; independent testing and correction; read-only learning mode; project-specific service connections.',
+      '',
+      'PROPOSED ARCHITECTURE',
+      'Next.js frontend, Supabase for data and authentication, GitHub for source control, Vercel for deployment. Use other services only when the approved scope requires them.',
+      '',
+      'ASSUMPTIONS & OPEN QUESTIONS',
+      'The prototype uses a sample brief, simulated agent responses and demo connections. Real provider authorization, data privacy, production deployment and billing require separate validation.',
+      '',
+      'NEXT STEP',
+      'Manus researches external requirements. Claude incorporates the findings into the final blueprint and Seed Contract before Gemini reviews the architecture.'
+    ].join('\n'),{replyKind:'blueprint'}),m:0},
+    {...make('Manus','Research requirements','Review the draft Master Blueprint. Research comparable development tools and external dependencies relevant to the agreed project brief.','Sample research complete: the project needs persistent workflow state, independent acceptance testing and supported service integrations. External service access must be authorized.'),m:0},
+    {...make('Claude','Finalize Blueprint & Seed Contract','Incorporate the research findings into the Master Blueprint, Seed Contract, architecture and functional requirements. Establish milestone boundaries and acceptance criteria. Do not write code.','Master Blueprint and Seed Contract finalized. Scope, data ownership, architecture, milestones and verification boundaries are documented.'),m:0},
     {...make('Gemini','Review architecture','Review the Master Blueprint and Seed Contract for privacy, architectural consistency and technical feasibility.','Review complete. Require project-level data isolation, server-side authorization and explicit approval for production operations. The contract incorporates these conditions.'),m:0},
     {...make('Codex','Assess feasibility','Assess implementation feasibility of the approved architecture without writing application code.','The proposed stack is feasible. Repository, deployment, database and authentication dependencies are identified. No application code was written.'),m:0},
     {...make('Manus','Verify engineering contract','Check every Milestone #1 acceptance criterion against the blueprint, Seed Contract, review and feasibility evidence.',''+milestones[0].test,{verified:true}),m:0}
@@ -473,8 +493,8 @@ function roadmap(){
   return result;
 }
 const workflow=roadmap(), $=id=>document.getElementById(id);
-const cards=[], feeds=[];
-let active=0,index=0,verified=0,busy=false,unread=0,log=[],holdTimer=null,holding=false,suppressClick=false,holdStart=null,toastTimer,activeSheet='',learnWasFocus=null;
+const cards=[], feeds=[], HOME_INDEX=names.length;
+let active=HOME_INDEX,lastAgent=0,index=0,verified=0,busy=false,unread=0,log=[],holdTimer=null,holding=false,suppressClick=false,holdStart=null,toastTimer,activeSheet='',learnWasFocus=null;
 names.forEach((name,i)=>{
  const a=A[name],el=document.createElement('section');
  el.className='card';el.setAttribute('aria-label',name+' workspace');
@@ -482,24 +502,25 @@ names.forEach((name,i)=>{
  $('stage').append(el);cards.push(el);feeds.push(el.querySelector('.feed'));
 });
 function showAgent(i){
- active=i;
+ active=i;if(i!==HOME_INDEX)lastAgent=i;
  cards.forEach((el,k)=>{
-  const pos=(k-i+names.length)%names.length;
-  el.dataset.pos=pos===0?'0':pos===1?'1':pos===names.length-1?'-1':'hidden';
+  const pos=(k-i+cards.length)%cards.length;
+  el.dataset.pos=pos===0?'0':pos===1?'1':pos===cards.length-1?'-1':'hidden';
   el.inert=k!==i;el.setAttribute('aria-hidden',String(k!==i));
-  el.querySelector('.liveText').textContent=k===i&&busy?'Working':'Ready';
+  const status=el.querySelector('.liveText');if(status)status.textContent=k===i&&busy?'Working':'Ready';
  });
+ $('homeBtn').setAttribute('aria-current',i===HOME_INDEX?'page':'false');
 }
 function add(i,who,message,flag,kind,number){
  const el=document.createElement('div');el.className='m'+(who==='NickBot'?' handoff':'')+(kind?' prompt-message':'');
  const av=document.createElement('div');av.className='av';av.style.background=A[who].color;av.textContent=A[who].glyph;
  const b=document.createElement('div');b.className='bub';
  const em=document.createElement('em');
- em.textContent=kind==='generated'?'Gemini · Master Prompt #'+number:kind==='forwarded'?'NickBot · Exact prompt from Gemini':who==='NickBot'?'NickBot · Prompt sent to '+names[i]:who;
+ em.textContent=kind==='blueprint'?'Claude · Master Blueprint':kind==='generated'?'Gemini · Master Prompt #'+number:kind==='forwarded'?'NickBot · Exact prompt from Gemini':who==='NickBot'?'NickBot · Prompt sent to '+names[i]:who;
  b.append(em);
  if(kind){
   const content=document.createElement('div');content.className='prompt-text';content.textContent=message;b.append(content);
-  const meta=document.createElement('div');meta.className='prompt-meta';meta.textContent=kind==='generated'?'✓ Ready to send to Codex · full prompt':'✓ Transferred unchanged from Gemini';b.append(meta);
+  const meta=document.createElement('div');meta.className='prompt-meta';meta.textContent=kind==='blueprint'?'Draft blueprint · research and review next':kind==='generated'?'✓ Ready to send to Codex · full prompt':'✓ Transferred unchanged from Gemini';b.append(meta);
  }else b.append(document.createTextNode(message));
  if(flag){const tag=document.createElement('span');tag.className='completion';tag.textContent=flag;if(flag==='ISSUE FOUND'){tag.style.color='var(--amber)';tag.style.background='color-mix(in srgb,var(--amber) 15%,transparent)'}b.append(document.createElement('br'),tag);}
  el.append(av,b);feeds[i].append(el);
@@ -514,12 +535,13 @@ function current(){return workflow[Math.min(index,workflow.length-1)]}
 function render(){
  if(homeOpen()&&homeView==='homeDash')updateHomeDash();
  const x=current(),complete=index===workflow.length, n=complete?9:x.m;
- $('sub').textContent=complete?'All 10 milestones verified':'Milestone '+(n+1)+' · '+milestones[n].short;
+ $('sub').textContent=!homeDemoSession?'Home · Sign in to begin':complete?'All 10 milestones verified':'Milestone '+(n+1)+' · '+milestones[n].short;
  $('progressFill').style.width=(verified*10)+'%';document.querySelector('.progress').setAttribute('aria-valuenow',verified);
  $('steps').replaceChildren(...milestones.map((m,i)=>{const e=document.createElement('i');e.className=i<verified?'done':(i===n&&!complete?'on':'');e.title=(i+1)+'. '+m.name;return e}));
- $('lab').textContent=complete?'Development complete':busy?'Working with '+x.agent+'…':x.label;
- $('hint').textContent=complete?'Tap to review your journey':busy?'Hold to learn while this runs':'Ready · '+x.agent+' · '+verified+'/10 milestones verified';
- $('magic').setAttribute('aria-disabled',String(busy));
+ $('lab').textContent=!homeDemoSession?'Sign in to begin':complete?'Development complete':busy?'Working with '+x.agent+'…':x.label;
+ $('hint').textContent=!homeDemoSession?'Home · Passwordless access':complete?'Tap to review your journey':busy?'Hold to learn while this runs':'Ready · '+x.agent+' · '+verified+'/10 milestones verified';
+ $('magic').setAttribute('aria-disabled',String(busy||!homeDemoSession));
+ $('closeHome').hidden=!homeDemoSession||(index===0&&!busy);
  document.body.dataset.busy=String(busy);
  if(activeSheet==='road')renderRoad();
  if($('learn').classList.contains('on'))setLearnContext();
@@ -531,14 +553,15 @@ function notify(title,message){
 function badge(){$('badge').textContent=unread;$('badge').hidden=!unread}
 function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').classList.add('on');toastTimer=setTimeout(()=>$('toast').classList.remove('on'),2400)}
 async function advance(){
- if(busy||homeOpen()||$('learn').classList.contains('on')||activeSheet)return;
+ if(busy||$('learn').classList.contains('on')||activeSheet)return;
+ if(!homeDemoSession){openHome();return}
  if(index===workflow.length){openSheet('road');return}
- const x=current();busy=true;showAgent(names.indexOf(x.agent));render();
+ const x=current(),target=names.indexOf(x.agent);busy=true;showAgent(target);render();
  await sleep(300);
- add(active,'NickBot',x.prompt,null,x.promptKind,x.promptNumber);
- const running=spinner(active);
+ add(target,'NickBot',x.prompt,null,x.promptKind,x.promptNumber);
+ const running=spinner(target);
  await sleep(1450);
- running.remove();add(active,x.agent,x.reply,x.verified?'VERIFIED':x.failed?'ISSUE FOUND':null,x.replyKind,x.promptNumber);
+ running.remove();add(target,x.agent,x.reply,x.verified?'VERIFIED':x.failed?'ISSUE FOUND':null,x.replyKind,x.promptNumber);
  if(x.verified){verified=x.m+1;notify('Milestone '+(x.m+1)+' verified',milestones[x.m].name+' · acceptance checks passed in the prototype.')}
  if(x.failed)notify('Milestone '+(x.m+1)+' needs a correction','Manus reported a simulated access-policy issue. Codex will make the minimal fix.');
  index++;busy=false;showAgent(active);render();
@@ -559,7 +582,7 @@ $('magic').addEventListener('keydown',e=>{if(e.key===' '&&!e.repeat){holdTimer=s
 $('magic').addEventListener('keyup',()=>clearHold());
 
 function openSheet(which){
- if(homeOpen()||$('learn').classList.contains('on'))return;
+ if($('learn').classList.contains('on'))return;
  activeSheet=which;$('sheet').inert=false;$('sheet').classList.add('on');$('veil').classList.add('on');
  $('sheetTitle').textContent=which==='road'?'Engineering roadmap':'Notifications';
  if(which==='road')renderRoad();else{renderNotifications();unread=0;badge();log.forEach(x=>x.unread=false)}
@@ -589,7 +612,7 @@ function setLearnContext(){
  const x=current();$('learnContext').textContent=index===workflow.length?'Context: all 10 simulated milestones verified.':'Context: Milestone '+(x.m+1)+' · '+milestones[x.m].name+' · '+(busy?'Running: ':'Next action: ')+x.agent+' — '+x.label;
 }
 function openLearning(){
- if(homeOpen()||activeSheet||$('learn').classList.contains('on'))return;
+ if(!homeDemoSession||activeSheet||$('learn').classList.contains('on'))return;
  learnWasFocus=document.activeElement;$('learn').inert=false;$('learn').classList.add('on');setLearnContext();
  if(!$('learnFeed').children.length)learnMessage('answer','Ask me about the current milestone, the tools being used, or the meaning of an engineering decision. This learning window will not change or advance your project.');
  const suggestions=['What is happening right now?','Why do we verify each milestone?','What is Supabase?'];$('suggestions').replaceChildren(...suggestions.map(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>ask(q);return b}));
@@ -622,11 +645,11 @@ function ask(q){q=q.trim();if(!q)return;learnMessage('question',q);$('question')
 $('ask').addEventListener('submit',e=>{e.preventDefault();ask($('question').value)});
 function reset(){
  index=0;verified=0;busy=false;unread=0;log=[];feeds.forEach(f=>f.replaceChildren());$('learnFeed').replaceChildren();badge();
- add(0,'Claude','The sample Linear Prompt Machine brief is ready. Click the Magical Button to begin product discovery.');
+ add(0,'Claude','The sample Linear Prompt Machine brief is ready. Click the Magical Button to generate the Master Blueprint.');
  add(1,'Gemini','Ready to review the approved architecture and prepare milestone prompts.');
  add(2,'Codex','Ready for the authorized engineering assignment. No application code will be written during Milestone 1.');
  add(3,'Manus','Ready to research requirements and independently verify milestones.');
- showAgent(0);render();
+ lastAgent=0;homeShow(homeDemoSession?'homeDash':'homeAuth');showAgent(HOME_INDEX);render();
 }
 // Home is a fully local, explicitly simulated sign-in and connection experience.
 // It never transmits an email address/code, token, or secret to a service.
@@ -641,7 +664,7 @@ const homeServices=[
 const homeViews=['homeAuth','homeOtp','homeProvider','homeDash','homeInstructions','homeService'];
 let homeView='homeAuth',homeProviderChoice=null,homeSelectedService=null,homeDemoSession=null,homeConnections=new Set(),otpDigits=[];
 const homeSessionKey='magical-home-demo-v1';
-function homeOpen(){return $('homeLayer').classList.contains('on')}
+function homeOpen(){return active===HOME_INDEX}
 function loadHomeDemo(){
  try{const data=JSON.parse(sessionStorage.getItem(homeSessionKey)||'null');if(data&&data.demo===true&&typeof data.provider==='string'){homeDemoSession={provider:data.provider};homeConnections=new Set((data.connections||[]).filter(id=>homeServices.some(s=>s.id===id)))}}catch{}
 }
@@ -655,30 +678,13 @@ function homeShow(view){
  $('homeScroll').scrollTop=0;
  if(view==='homeDash')updateHomeDash();
 }
-function syncHomeGeometry(){
- const stage=$('stage'),layer=$('homeLayer'),rect=stage.getBoundingClientRect();
- const card=cards[active],viewport=window.visualViewport;
- const viewportTop=viewport?.offsetTop||0,viewportHeight=viewport?.height||window.innerHeight;
- // Match the untransformed chat dimensions, even during carousel rotation.
- const height=Math.max(1,Math.min(rect.height,viewportHeight-20));
- const minCenter=viewportTop+height/2+10,maxCenter=viewportTop+viewportHeight-height/2-10;
- const center=Math.min(maxCenter,Math.max(minCenter,rect.top+rect.height/2));
- layer.style.setProperty('--home-width',card.offsetWidth+'px');
- layer.style.setProperty('--home-height',height+'px');
- layer.style.setProperty('--home-center',center+'px');
-}
 function openHome(){
- if(homeOpen()||activeSheet||$('learn').classList.contains('on'))return;
- syncHomeGeometry();
- $('homeLayer').inert=false;$('homeLayer').classList.add('on');
- document.querySelectorAll('body > header, body > .project, body > .progress, body > main, body > footer').forEach(el=>{el.inert=true});
- homeShow(homeDemoSession?'homeDash':'homeAuth');$('closeHome').focus();
+ if(activeSheet||$('learn').classList.contains('on'))return;
+ homeShow(homeDemoSession?'homeDash':'homeAuth');showAgent(HOME_INDEX);render();
 }
 function closeHome(){
- if(!homeOpen())return;
- $('homeLayer').classList.remove('on');$('homeLayer').inert=true;
- document.querySelectorAll('body > header, body > .project, body > .progress, body > main, body > footer').forEach(el=>{el.inert=false});
- $('homeBtn').focus();
+ if(!homeOpen()||!homeDemoSession)return;
+ showAgent(lastAgent);render();$('magic').focus();
 }
 function serviceIcon(s){
  const icon=document.createElement('span');icon.className='hServiceIcon';icon.style.setProperty('--hc',s.color);icon.textContent=s.symbol;return icon;
@@ -686,16 +692,17 @@ function serviceIcon(s){
 function homeSignIn(provider){
  homeDemoSession={provider};homeConnections=new Set();saveHomeDemo();
  $('homeEmail').value='demo@magical.example';clearOtp();
- homeShow('homeDash');
+ homeShow('homeDash');showAgent(HOME_INDEX);render();
 }
 function homeSignOut(){
- homeDemoSession=null;homeConnections.clear();saveHomeDemo();homeProviderChoice=null;homeSelectedService=null;clearOtp();homeShow('homeAuth');
+ if(busy)return;homeDemoSession=null;homeConnections.clear();saveHomeDemo();homeProviderChoice=null;homeSelectedService=null;clearOtp();homeShow('homeAuth');showAgent(HOME_INDEX);render();
 }
 function updateHomeDash(){
  if(!homeDemoSession)return;
  $('homeAccount').textContent=homeDemoSession.provider==='Email security code'?'Demo email account':'Demo '+homeDemoSession.provider+' account';
  $('homeIdentity').textContent='Demo session · '+homeDemoSession.provider;
- $('homeMilestone').textContent=verified===10?'All milestones verified':'Milestone '+(current().m+1)+' · '+milestones[current().m].short;
+ $('homeMilestone').textContent=index===0?'Tap Magical to begin the Master Blueprint':verified===10?'All milestones verified':'Milestone '+(current().m+1)+' · '+milestones[current().m].short;
+ $('homeSignout').disabled=busy;
  $('connectionCount').textContent=homeConnections.size+' demo connected';
  const tiles=homeServices.map(s=>{
    const b=document.createElement('button');b.type='button';b.className='hTile';b.dataset.connected=String(homeConnections.has(s.id));
@@ -740,6 +747,7 @@ function enterOtp(i,value){
  if(otpDigits.every(d=>d.value.length===1))verifyHomeOtp();
 }
 function initHome(){
+ const home=$('homeLayer');$('stage').append(home);cards.push(home);home.hidden=false;
  loadHomeDemo();
  for(let i=0;i<6;i++){
   const d=document.createElement('input');d.className='hDigit';d.type='text';d.inputMode='numeric';d.autocomplete=i===0?'one-time-code':'off';d.setAttribute('aria-label','Security code digit '+(i+1));d.setAttribute('pattern','[0-9]*');
@@ -752,12 +760,6 @@ function initHome(){
   const b=document.createElement('button');b.type='button';b.className='hProvider';b.append(serviceIcon(s),document.createTextNode(s.name));b.onclick=()=>{homeProviderChoice=s;$('providerTitle').textContent='Continue with '+s.name;$('providerIcon').textContent=s.symbol;$('providerIcon').style.setProperty('--hc',s.color);homeShow('homeProvider')};return b;
  }));
  $('homeBtn').onclick=openHome;$('closeHome').onclick=closeHome;
- const resizeHome=()=>{if(homeOpen())syncHomeGeometry()};
- window.addEventListener('resize',resizeHome);
- window.visualViewport?.addEventListener('resize',resizeHome);
- window.visualViewport?.addEventListener('scroll',resizeHome);
- if(typeof ResizeObserver!=='undefined'){new ResizeObserver(resizeHome).observe($('stage'))}
- $('homeLayer').addEventListener('click',e=>{if(e.target===$('homeLayer'))closeHome()});
  $('homeEmailForm').addEventListener('submit',e=>{e.preventDefault();const email=$('homeEmail').value.trim();if(!email.includes('@')){$('homeEmailStatus').textContent='Enter a valid email address for the demo.';return}$('homeEmailStatus').textContent='';$('otpDestination').textContent='Demo security code for '+email+'.';clearOtp();homeShow('homeOtp');otpDigits[0].focus()});
  $('otpForm').addEventListener('submit',e=>{e.preventDefault();verifyHomeOtp()});
  $('otpBack').onclick=()=>{clearOtp();homeShow('homeAuth')};
@@ -765,10 +767,7 @@ function initHome(){
  $('providerBack').onclick=()=>homeShow('homeAuth');$('confirmProvider').onclick=()=>{if(homeProviderChoice)homeSignIn(homeProviderChoice.name)};
  $('homeSignout').onclick=homeSignOut;$('instructionsBtn').onclick=()=>homeShow('homeInstructions');$('instructionsBack').onclick=()=>homeShow('homeDash');
  $('resumeBtn').onclick=closeHome;$('instructionsResume').onclick=closeHome;$('serviceBack').onclick=()=>homeShow('homeDash');$('toggleService').onclick=toggleHomeService;
- document.addEventListener('keydown',e=>{
-  if(!homeOpen())return;
-  if(e.key==='Escape'){e.preventDefault();closeHome()}
- });
+
 }
 initHome();
 
