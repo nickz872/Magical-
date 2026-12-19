@@ -190,8 +190,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline
 .homeButton:active{transform:scale(.985)}
 .homeLayer{--hbg:#05090d;--hpanel:#101b24;--hline:#233941;--htext:#f0fafc;--hmute:#9eafb9;--haqua:#79e9c5;--hblue:#78baff;position:fixed;z-index:50;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#020508b8;backdrop-filter:blur(12px);opacity:0;pointer-events:none;transition:opacity .22s;overscroll-behavior:none}
 .homeLayer.on{opacity:1;pointer-events:auto}
-.homeWindow{position:relative;width:min(100%,590px);height:min(94dvh,810px);max-height:100%;display:flex;flex-direction:column;isolation:isolate;background:radial-gradient(ellipse at 2% 0%,#10555145,transparent 44%),radial-gradient(ellipse at 100% 5%,#123d784f,transparent 50%),linear-gradient(165deg,#08151b,#05090d 48%,#061012);color:var(--htext);border:1px solid #31505a;border-radius:30px;box-shadow:0 20px 100px #0008;transform:translateY(12px);transition:transform .3s;overflow:hidden}
-.homeLayer.on .homeWindow{transform:none}
+.homeWindow{position:absolute;left:50%;top:var(--home-center,50%);width:var(--home-width,min(82vw,460px));height:var(--home-height,min(74dvh,660px));max-width:calc(100% - 24px);max-height:calc(100dvh - 20px);display:flex;flex-direction:column;isolation:isolate;background:radial-gradient(ellipse at 2% 0%,#10555145,transparent 44%),radial-gradient(ellipse at 100% 5%,#123d784f,transparent 50%),linear-gradient(165deg,#08151b,#05090d 48%,#061012);color:var(--htext);border:1px solid #31505a;border-radius:28px;box-shadow:0 20px 100px #0008;transform:translate(-50%,calc(-50% + 12px));transition:transform .3s;overflow:hidden}
+.homeLayer.on .homeWindow{transform:translate(-50%,-50%)}
 .homeHeader{display:flex;align-items:center;gap:11px;justify-content:space-between;padding:18px 20px 13px;border-bottom:1px solid #29454a99;flex-shrink:0}
 .homeBrand{display:flex;align-items:center;gap:10px}
 .homeMark{width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#0e8d95,#4268bc 56%,#73e7b1);box-shadow:inset 0 1px 1px #fff6,0 0 18px #47cfa838;color:white;font-size:22px}
@@ -250,7 +250,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline
 .hDetailHeading{display:flex;align-items:center;gap:12px}
 .hDetailHeading .hServiceIcon{width:46px;height:46px;border-radius:14px;font-size:24px}
 .homeLayer button:focus-visible,.homeLayer input:focus-visible{outline:2px solid var(--haqua);outline-offset:3px}
-@media(max-width:600px){.homeWindow{height:100dvh;max-height:100dvh;border-radius:0;border:0}.homeHeader{padding-top:max(14px,env(safe-area-inset-top));padding-bottom:12px}.homeScroll{padding:19px 18px max(18px,env(safe-area-inset-bottom))}.hTitle{font-size:25px}.hView{gap:14px}}
+@media(max-width:600px){.homeHeader{padding:13px 15px 11px}.homeScroll{padding:17px 15px 18px}.hTitle{font-size:25px}.hView{gap:14px}}
 @media(max-height:620px){.homeButton{padding:6px 12px}.homeHeader{padding-top:10px;padding-bottom:10px}.homeScroll{padding-top:14px}.hView{gap:12px}.hDigit{height:44px}}
 
 </style>
@@ -655,8 +655,21 @@ function homeShow(view){
  $('homeScroll').scrollTop=0;
  if(view==='homeDash')updateHomeDash();
 }
+function syncHomeGeometry(){
+ const stage=$('stage'),layer=$('homeLayer'),rect=stage.getBoundingClientRect();
+ const card=cards[active],viewport=window.visualViewport;
+ const viewportTop=viewport?.offsetTop||0,viewportHeight=viewport?.height||window.innerHeight;
+ // Match the untransformed chat dimensions, even during carousel rotation.
+ const height=Math.max(1,Math.min(rect.height,viewportHeight-20));
+ const minCenter=viewportTop+height/2+10,maxCenter=viewportTop+viewportHeight-height/2-10;
+ const center=Math.min(maxCenter,Math.max(minCenter,rect.top+rect.height/2));
+ layer.style.setProperty('--home-width',card.offsetWidth+'px');
+ layer.style.setProperty('--home-height',height+'px');
+ layer.style.setProperty('--home-center',center+'px');
+}
 function openHome(){
  if(homeOpen()||activeSheet||$('learn').classList.contains('on'))return;
+ syncHomeGeometry();
  $('homeLayer').inert=false;$('homeLayer').classList.add('on');
  document.querySelectorAll('body > header, body > .project, body > .progress, body > main, body > footer').forEach(el=>{el.inert=true});
  homeShow(homeDemoSession?'homeDash':'homeAuth');$('closeHome').focus();
@@ -739,6 +752,11 @@ function initHome(){
   const b=document.createElement('button');b.type='button';b.className='hProvider';b.append(serviceIcon(s),document.createTextNode(s.name));b.onclick=()=>{homeProviderChoice=s;$('providerTitle').textContent='Continue with '+s.name;$('providerIcon').textContent=s.symbol;$('providerIcon').style.setProperty('--hc',s.color);homeShow('homeProvider')};return b;
  }));
  $('homeBtn').onclick=openHome;$('closeHome').onclick=closeHome;
+ const resizeHome=()=>{if(homeOpen())syncHomeGeometry()};
+ window.addEventListener('resize',resizeHome);
+ window.visualViewport?.addEventListener('resize',resizeHome);
+ window.visualViewport?.addEventListener('scroll',resizeHome);
+ if(typeof ResizeObserver!=='undefined'){new ResizeObserver(resizeHome).observe($('stage'))}
  $('homeLayer').addEventListener('click',e=>{if(e.target===$('homeLayer'))closeHome()});
  $('homeEmailForm').addEventListener('submit',e=>{e.preventDefault();const email=$('homeEmail').value.trim();if(!email.includes('@')){$('homeEmailStatus').textContent='Enter a valid email address for the demo.';return}$('homeEmailStatus').textContent='';$('otpDestination').textContent='Demo security code for '+email+'.';clearOtp();homeShow('homeOtp');otpDigits[0].focus()});
  $('otpForm').addEventListener('submit',e=>{e.preventDefault();verifyHomeOtp()});
