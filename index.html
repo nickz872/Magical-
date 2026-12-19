@@ -183,6 +183,76 @@ body[data-busy="true"] .card[data-pos="0"] .live i{animation:pulse 1.6s infinite
 button:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
 @media(min-width:760px){.stage{--w:460px}.card{padding:22px}.top{padding-top:22px}.dock{padding-bottom:23px}.learn{align-items:center}.learnpanel{border-radius:27px}}
 @media(max-height:620px){.top{padding-top:7px;padding-bottom:2px}.project{margin:2px auto 3px}.stage{margin:3px 0}.dock{gap:5px;padding-bottom:8px}.magic{min-height:54px;padding:8px}.card{padding:11px}.ch{padding-bottom:5px}.feed{padding-top:8px}.hold-tip{font-size:9px}}
+
+/* The Home workspace is deliberately distinct from the orchestration carousel. */
+.homeButton{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:15px;border:1px solid var(--line);padding:9px 16px;max-width:460px;width:100%;color:var(--text);background:linear-gradient(180deg,var(--card),var(--card2));font:600 12px Sora,system-ui,sans-serif;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff20}
+.homeButton svg{width:17px;height:17px;color:var(--teal)}
+.homeButton:active{transform:scale(.985)}
+.homeLayer{--hbg:#05090d;--hpanel:#101b24;--hline:#233941;--htext:#f0fafc;--hmute:#9eafb9;--haqua:#79e9c5;--hblue:#78baff;position:fixed;z-index:50;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#020508b8;backdrop-filter:blur(12px);opacity:0;pointer-events:none;transition:opacity .22s;overscroll-behavior:none}
+.homeLayer.on{opacity:1;pointer-events:auto}
+.homeWindow{position:relative;width:min(100%,590px);height:min(94dvh,810px);max-height:100%;display:flex;flex-direction:column;isolation:isolate;background:radial-gradient(ellipse at 2% 0%,#10555145,transparent 44%),radial-gradient(ellipse at 100% 5%,#123d784f,transparent 50%),linear-gradient(165deg,#08151b,#05090d 48%,#061012);color:var(--htext);border:1px solid #31505a;border-radius:30px;box-shadow:0 20px 100px #0008;transform:translateY(12px);transition:transform .3s;overflow:hidden}
+.homeLayer.on .homeWindow{transform:none}
+.homeHeader{display:flex;align-items:center;gap:11px;justify-content:space-between;padding:18px 20px 13px;border-bottom:1px solid #29454a99;flex-shrink:0}
+.homeBrand{display:flex;align-items:center;gap:10px}
+.homeMark{width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#0e8d95,#4268bc 56%,#73e7b1);box-shadow:inset 0 1px 1px #fff6,0 0 18px #47cfa838;color:white;font-size:22px}
+.homeBrand b{font-size:15px;letter-spacing:.1px}
+.homeBrand small{display:block;color:var(--hmute);font-size:10px;margin-top:3px}
+.homeClose{height:34px;width:34px;border-radius:11px;background:#13222b;border:1px solid var(--hline);color:var(--htext);font-size:21px;cursor:pointer}
+.homeScroll{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#468a98 #10212a;padding:22px 22px max(24px,env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.homeScroll::-webkit-scrollbar{width:5px}.homeScroll::-webkit-scrollbar-thumb{background:#468a98;border-radius:8px}
+.hView[hidden]{display:none!important}
+.hView{display:flex;flex-direction:column;gap:17px}
+.hTitle{font-size:27px;line-height:1.12;font-weight:650;letter-spacing:-1.25px;background:linear-gradient(110deg,#f4ffff,#a4efda 50%,#83b4ee);color:transparent;background-clip:text;-webkit-background-clip:text}
+.hIntro{font-size:12px;line-height:1.55;color:var(--hmute);margin-top:7px}
+.hLabel{display:block;color:#dce9ec;font-size:12px;font-weight:600;margin-bottom:7px}
+.hInput{width:100%;height:48px;padding:12px 13px;border:1px solid #2a4652;border-radius:13px;background:#0b171f;color:var(--htext);font-size:16px;outline-offset:2px}
+.hInput::placeholder{color:#728994}
+.hPrimary,.hSecondary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;cursor:pointer;border-radius:15px;padding:12px 14px;font:600 13px Sora,system-ui,sans-serif;min-height:45px}
+.hPrimary{border:1px solid #56cab1;color:#031b1b;background:linear-gradient(180deg,#9ce8de 0%,#69d8ce 46%,#41b3b1 52%,#4fc1c0 100%);box-shadow:inset 0 1px 1px #e9fffca6,0 6px 18px #24caac25}
+.hSecondary{border:1px solid var(--hline);background:linear-gradient(#14222e,#0d1820);color:var(--htext);box-shadow:inset 0 1px 0 #ffffff0e}
+.hPrimary:active,.hSecondary:active,.hTile:active,.hProvider:active{transform:scale(.985)}
+.hForm{display:grid;gap:10px}
+.hDemo{padding:10px 11px;border-radius:12px;border:1px solid #284d49;background:#12342d66;font-size:11px;color:#a6e4d0;line-height:1.5}
+.hDivider{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--hmute)}
+.hDivider:before,.hDivider:after{content:"";height:1px;flex:1;background:var(--hline)}
+.hProviders,.hGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.hProvider{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:48px;padding:10px 12px;border:1px solid #233a48;border-radius:14px;background:linear-gradient(180deg,#132531,#0d1821);color:var(--htext);font:600 12px Sora,system-ui,sans-serif;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff0d;text-align:left}
+.hServiceIcon{width:29px;height:29px;border-radius:9px;background:#192e39;color:var(--hc,#a6e6e0);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;border:1px solid #ffffff12}
+.hServiceIcon svg{width:18px;height:18px}
+.hOtp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.hDigit{width:100%;height:52px;text-align:center;background:#0b1820;border:1px solid #325363;border-radius:12px;color:#d7fffa;font-size:23px;font-weight:600}
+.hDigit:focus{border-color:var(--haqua)}
+.hStatus{font-size:11px;line-height:1.5;color:var(--hmute);min-height:0}
+.hStatus:empty{display:none}.hStatus.error{color:#ffb1bf}
+.hBack{align-self:flex-start;background:none;color:var(--hblue);border:0;padding:0;font-size:12px;cursor:pointer;font-weight:600}
+.hHeadrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hHeadrow h2{font-size:15px;margin:0;letter-spacing:-.2px}
+.hPill{font-size:10px;padding:6px 9px;border:1px solid #2c4e4b;border-radius:20px;color:var(--haqua);background:#15352e;white-space:nowrap}
+.hAccount{display:flex;align-items:center;gap:11px;border:1px solid #25454e;border-radius:16px;padding:12px;background:linear-gradient(140deg,#132f31,#13212e)}
+.hAccountText{flex:1;min-width:0;overflow-wrap:anywhere}
+.hAccountText b{font-size:13px;display:block}
+.hAccountText small{display:block;font-size:11px;color:var(--hmute);margin-top:3px}
+.hAccount button{border:none;padding:8px;background:transparent;color:var(--hblue);font-size:11px;cursor:pointer;white-space:nowrap}
+.hTile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0;min-height:99px;padding:13px;text-align:left;border:1px solid var(--hline);border-radius:17px;background:linear-gradient(145deg,#162d348c,#10202c);color:var(--htext);cursor:pointer}
+.hTile b{font-size:13px;display:block}
+.hTile small{font-size:10px;color:var(--hmute);display:block;line-height:1.45;margin-top:4px}
+.hTile[data-connected="true"]{border-color:#326858;background:linear-gradient(145deg,#153c35,#10212b)}
+.hTile[data-connected="true"] small{color:#82dcb8}
+.hTile .hServiceIcon{width:34px;height:34px}
+.hTileRow{display:flex;gap:8px;align-items:center;justify-content:space-between;width:100%}
+.hTileArrow{font-size:14px;color:#7bb0c7}
+.hSection{display:flex;flex-direction:column;gap:10px}
+.hCard{border:1px solid var(--hline);background:#0e1b24;border-radius:16px;padding:15px;display:flex;flex-direction:column;gap:10px}
+.hCard h3{font-size:13px;margin:0;color:var(--htext)}
+.hCard p,.hCard li{font-size:12px;line-height:1.6;color:var(--hmute)}
+.hCard ol,.hCard ul{padding-left:19px;margin:0}
+.hCard li+li{margin-top:8px}
+.hDetailHeading{display:flex;align-items:center;gap:12px}
+.hDetailHeading .hServiceIcon{width:46px;height:46px;border-radius:14px;font-size:24px}
+.homeLayer button:focus-visible,.homeLayer input:focus-visible{outline:2px solid var(--haqua);outline-offset:3px}
+@media(max-width:600px){.homeWindow{height:100dvh;max-height:100dvh;border-radius:0;border:0}.homeHeader{padding-top:max(14px,env(safe-area-inset-top));padding-bottom:12px}.homeScroll{padding:19px 18px max(18px,env(safe-area-inset-bottom))}.hTitle{font-size:25px}.hView{gap:14px}}
+@media(max-height:620px){.homeButton{padding:6px 12px}.homeHeader{padding-top:10px;padding-bottom:10px}.homeScroll{padding-top:14px}.hView{gap:12px}.hDigit{height:44px}}
+
 </style>
 </head>
 <body>
@@ -199,6 +269,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline
 <footer class="dock">
 <div class="steps" id="steps" aria-label="Milestone progression"></div>
 <button class="magic" id="magic" aria-describedby="holdTip" aria-keyshortcuts="H" title="Click to advance. Hold for 0.65 seconds, or press H for learning mode."><span class="lab" id="lab">Begin discovery</span><small id="hint">Ready · Claude</small></button>
+<button class="homeButton" id="homeBtn" aria-haspopup="dialog" aria-label="Open Magical Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10H15v-6H9v6H3z"/></svg>Home</button>
 <div class="hold-tip" id="holdTip">Tap to advance · Hold to ask Perplexity</div>
 </footer>
 <div class="veil" id="veil"></div>
@@ -211,6 +282,74 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline
   <form class="ask" id="ask"><input id="question" placeholder="Ask what is happening…" autocomplete="off" aria-label="Your question"><button type="submit" aria-label="Send question">↑</button></form>
   <div class="learnfoot">Simulated educational answers · no project changes</div></section>
 </div>
+<div class="homeLayer" id="homeLayer" role="dialog" aria-modal="true" aria-label="Magical Home" inert>
+  <section class="homeWindow">
+    <header class="homeHeader">
+      <div class="homeBrand"><div class="homeMark" aria-hidden="true">✦</div><div><b>Magical Home</b><small id="homeSubtitle">Authenticator</small></div></div>
+      <button class="homeClose" id="closeHome" aria-label="Return to development">×</button>
+    </header>
+    <div class="homeScroll" id="homeScroll">
+      <section class="hView" id="homeAuth">
+        <div><h1 class="hTitle">Welcome to Magical.</h1><p class="hIntro">Sign in or create your account without a password.</p></div>
+        <div class="hDemo">Interactive prototype. Use the demo email and code. No real emails, credentials, accounts or permissions are requested.</div>
+        <form class="hForm" id="homeEmailForm">
+          <label for="homeEmail" class="hLabel">Email address</label>
+          <input id="homeEmail" class="hInput" type="email" autocomplete="email" placeholder="demo@magical.example" value="demo@magical.example" required>
+          <button class="hPrimary" type="submit">Send email security code</button>
+          <div class="hStatus" id="homeEmailStatus" role="status"></div>
+        </form>
+        <div class="hDivider">Or continue with a provider</div>
+        <div class="hProviders" id="homeProviders" aria-label="Simulated sign-in providers"></div>
+        <p class="hStatus">Supabase email authentication and provider sign-in are simulated in this preview.</p>
+      </section>
+      <section class="hView" id="homeOtp" hidden>
+        <button class="hBack" id="otpBack">← Change email</button>
+        <div><h1 class="hTitle">Enter your security code.</h1><p class="hIntro" id="otpDestination"></p></div>
+        <div class="hDemo">Demo inbox: <strong>482617</strong>. No email was sent. The code is checked automatically when you enter the sixth digit.</div>
+        <form class="hForm" id="otpForm">
+          <div class="hOtp" id="otpInputs" aria-label="Six-digit security code"></div>
+          <div class="hStatus" id="otpStatus" role="status" aria-live="polite"></div>
+          <button class="hPrimary" type="submit">Verify security code</button>
+          <button class="hSecondary" id="resendCode" type="button">Resend demo code</button>
+        </form>
+      </section>
+      <section class="hView" id="homeProvider" hidden>
+        <button class="hBack" id="providerBack">← Sign-in options</button>
+        <div class="hDetailHeading"><div class="hServiceIcon" id="providerIcon"></div><div><h1 class="hTitle" id="providerTitle"></h1><p class="hIntro">Authentication preview</p></div></div>
+        <div class="hCard"><h3>Continue into the demo</h3><p>This simulates the provider authorization and return to Magical Home. No real account or external permissions will be accessed.</p></div>
+        <button class="hPrimary" id="confirmProvider">Continue in demo</button>
+      </section>
+      <section class="hView" id="homeDash" hidden>
+        <div><h1 class="hTitle">Your workspace.</h1><p class="hIntro">Learn, configure your services and return to development.</p></div>
+        <div class="hAccount"><div class="homeMark" aria-hidden="true">✦</div><div class="hAccountText"><b id="homeAccount">Demo account</b><small id="homeIdentity">Demo session</small></div><button id="homeSignout">Sign out</button></div>
+        <div class="hGrid">
+          <button class="hTile" id="instructionsBtn"><div class="hTileRow"><div class="hServiceIcon" style="--hc:#8fe9cf">?</div><span class="hTileArrow">›</span></div><div><b>Instructions</b><small>How to build and learn</small></div></button>
+          <button class="hTile" id="resumeBtn"><div class="hTileRow"><div class="hServiceIcon" style="--hc:#8cbbff">✦</div><span class="hTileArrow">›</span></div><div><b>Development</b><small id="homeMilestone">Resume your journey</small></div></button>
+        </div>
+        <div class="hSection"><div class="hHeadrow"><h2>Service connections</h2><span class="hPill" id="connectionCount">0 connected</span></div><div class="hGrid" id="homeServices"></div></div>
+        <p class="hStatus">Demo connections only. Real credentials and authorization require a secure backend.</p>
+      </section>
+      <section class="hView" id="homeInstructions" hidden>
+        <button class="hBack" id="instructionsBack">← Home</button>
+        <div><h1 class="hTitle">How Magical works.</h1><p class="hIntro">One button to build. Hold it to learn.</p></div>
+        <div class="hCard"><h3>1. Tap to advance</h3><p>Each tap authorizes the next assignment. NickBot prepares the prompt and switches the active AI workspace. You can scroll the chat to read the exact instructions and responses.</p></div>
+        <div class="hCard"><h3>2. Follow the engineering sequence</h3><p>Claude designs, Gemini plans, Codex implements and Manus verifies. If a test fails, the same milestone returns for correction. No later milestone is unlocked until verification.</p></div>
+        <div class="hCard"><h3>3. Hold to understand</h3><p>Press and hold the Magical Button to reveal Perplexity’s learning window. Ask about the project without changing the workflow.</p></div>
+        <div class="hCard"><h3>4. Configure your services</h3><p>Open each connection tile when your project requires a service. The prototype simulates connections and never requests API keys.</p></div>
+        <button class="hPrimary" id="instructionsResume">Return to development</button>
+      </section>
+      <section class="hView" id="homeService" hidden>
+        <button class="hBack" id="serviceBack">← Connections</button>
+        <div class="hDetailHeading"><div class="hServiceIcon" id="serviceIcon"></div><div><h1 class="hTitle" id="serviceTitle"></h1><p class="hIntro" id="servicePurpose"></p></div></div>
+        <div class="hCard"><div class="hHeadrow"><h3>Connection status</h3><span class="hPill" id="serviceStatus">Not connected</span></div><p id="serviceDescription"></p></div>
+        <div class="hCard"><h3>Planned access</h3><ul id="servicePermissions"></ul></div>
+        <div class="hDemo">This is a simulated authorization. Only connect real accounts through an approved secure integration flow; never paste secret keys into a public website.</div>
+        <button class="hPrimary" id="toggleService">Connect in demo</button>
+      </section>
+    </div>
+  </section>
+</div>
+
 <script>
 const A={
  Claude:{glyph:'Cl',color:'#d98162',role:'Architecture · visual design'},
@@ -373,6 +512,7 @@ function spinner(i){
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function current(){return workflow[Math.min(index,workflow.length-1)]}
 function render(){
+ if(homeOpen()&&homeView==='homeDash')updateHomeDash();
  const x=current(),complete=index===workflow.length, n=complete?9:x.m;
  $('sub').textContent=complete?'All 10 milestones verified':'Milestone '+(n+1)+' · '+milestones[n].short;
  $('progressFill').style.width=(verified*10)+'%';document.querySelector('.progress').setAttribute('aria-valuenow',verified);
@@ -391,7 +531,7 @@ function notify(title,message){
 function badge(){$('badge').textContent=unread;$('badge').hidden=!unread}
 function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').classList.add('on');toastTimer=setTimeout(()=>$('toast').classList.remove('on'),2400)}
 async function advance(){
- if(busy||$('learn').classList.contains('on')||activeSheet)return;
+ if(busy||homeOpen()||$('learn').classList.contains('on')||activeSheet)return;
  if(index===workflow.length){openSheet('road');return}
  const x=current();busy=true;showAgent(names.indexOf(x.agent));render();
  await sleep(300);
@@ -419,7 +559,7 @@ $('magic').addEventListener('keydown',e=>{if(e.key===' '&&!e.repeat){holdTimer=s
 $('magic').addEventListener('keyup',()=>clearHold());
 
 function openSheet(which){
- if($('learn').classList.contains('on'))return;
+ if(homeOpen()||$('learn').classList.contains('on'))return;
  activeSheet=which;$('sheet').inert=false;$('sheet').classList.add('on');$('veil').classList.add('on');
  $('sheetTitle').textContent=which==='road'?'Engineering roadmap':'Notifications';
  if(which==='road')renderRoad();else{renderNotifications();unread=0;badge();log.forEach(x=>x.unread=false)}
@@ -449,7 +589,7 @@ function setLearnContext(){
  const x=current();$('learnContext').textContent=index===workflow.length?'Context: all 10 simulated milestones verified.':'Context: Milestone '+(x.m+1)+' · '+milestones[x.m].name+' · '+(busy?'Running: ':'Next action: ')+x.agent+' — '+x.label;
 }
 function openLearning(){
- if(activeSheet||$('learn').classList.contains('on'))return;
+ if(homeOpen()||activeSheet||$('learn').classList.contains('on'))return;
  learnWasFocus=document.activeElement;$('learn').inert=false;$('learn').classList.add('on');setLearnContext();
  if(!$('learnFeed').children.length)learnMessage('answer','Ask me about the current milestone, the tools being used, or the meaning of an engineering decision. This learning window will not change or advance your project.');
  const suggestions=['What is happening right now?','Why do we verify each milestone?','What is Supabase?'];$('suggestions').replaceChildren(...suggestions.map(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>ask(q);return b}));
@@ -488,6 +628,132 @@ function reset(){
  add(3,'Manus','Ready to research requirements and independently verify milestones.');
  showAgent(0);render();
 }
+// Home is a fully local, explicitly simulated sign-in and connection experience.
+// It never transmits an email address/code, token, or secret to a service.
+const homeServices=[
+ {id:'github',name:'GitHub',symbol:'GH',color:'#e4edf0',purpose:'Repository & source control',description:'Connect an approved repository for milestone commits and review.',permissions:['Select specific repositories','Read repository state and commit history','Write changes only with authorized repository access']},
+ {id:'supabase',name:'Supabase',symbol:'S',color:'#73e5af',purpose:'Database & authentication',description:'Associate a Supabase project for authentication and backend operations.',permissions:['Select the correct project','Configure database and authentication within assigned scope','Keep server credentials outside the frontend']},
+ {id:'vercel',name:'Vercel',symbol:'▲',color:'#dbeafe',purpose:'Deployment & hosting',description:'Choose a project for previews and authorized releases.',permissions:['Read deployment and build status','Create approved preview deployments','Require approval before production release']},
+ {id:'stripe',name:'Stripe',symbol:'S',color:'#a99aff',purpose:'Payments & billing',description:'Use a sandbox integration before authorizing any live payment operations.',permissions:['Read approved sandbox configuration','Test checkout and webhooks','Do not take live payments without approval']},
+ {id:'twilio',name:'Twilio',symbol:'T',color:'#ff8b99',purpose:'Communications & messaging',description:'Plan messaging or verification integrations for your application.',permissions:['Read permitted project configuration','Use authorized test messaging only','Never expose account credentials or send unapproved messages']},
+ {id:'google',name:'Google',symbol:'G',color:'#8dbdff',purpose:'Identity & Google services',description:'Configure supported Google identity or required service integrations.',permissions:['Request the minimum approved identity scope','Use approved Google service access only','Do not request unrelated data']}
+];
+const homeViews=['homeAuth','homeOtp','homeProvider','homeDash','homeInstructions','homeService'];
+let homeView='homeAuth',homeProviderChoice=null,homeSelectedService=null,homeDemoSession=null,homeConnections=new Set(),otpDigits=[];
+const homeSessionKey='magical-home-demo-v1';
+function homeOpen(){return $('homeLayer').classList.contains('on')}
+function loadHomeDemo(){
+ try{const data=JSON.parse(sessionStorage.getItem(homeSessionKey)||'null');if(data&&data.demo===true&&typeof data.provider==='string'){homeDemoSession={provider:data.provider};homeConnections=new Set((data.connections||[]).filter(id=>homeServices.some(s=>s.id===id)))}}catch{}
+}
+function saveHomeDemo(){
+ try{if(homeDemoSession)sessionStorage.setItem(homeSessionKey,JSON.stringify({demo:true,provider:homeDemoSession.provider,connections:[...homeConnections]}));else sessionStorage.removeItem(homeSessionKey)}catch{}
+}
+function homeShow(view){
+ homeView=view;
+ homeViews.forEach(id=>{$(id).hidden=id!==view;$(id).inert=id!==view});
+ $('homeSubtitle').textContent=['homeAuth','homeOtp','homeProvider'].includes(view)?'Authenticator':view==='homeDash'?'Workspace':view==='homeInstructions'?'Instructions':'Connection settings';
+ $('homeScroll').scrollTop=0;
+ if(view==='homeDash')updateHomeDash();
+}
+function openHome(){
+ if(homeOpen()||activeSheet||$('learn').classList.contains('on'))return;
+ $('homeLayer').inert=false;$('homeLayer').classList.add('on');
+ document.querySelectorAll('body > header, body > .project, body > .progress, body > main, body > footer').forEach(el=>{el.inert=true});
+ homeShow(homeDemoSession?'homeDash':'homeAuth');$('closeHome').focus();
+}
+function closeHome(){
+ if(!homeOpen())return;
+ $('homeLayer').classList.remove('on');$('homeLayer').inert=true;
+ document.querySelectorAll('body > header, body > .project, body > .progress, body > main, body > footer').forEach(el=>{el.inert=false});
+ $('homeBtn').focus();
+}
+function serviceIcon(s){
+ const icon=document.createElement('span');icon.className='hServiceIcon';icon.style.setProperty('--hc',s.color);icon.textContent=s.symbol;return icon;
+}
+function homeSignIn(provider){
+ homeDemoSession={provider};homeConnections=new Set();saveHomeDemo();
+ $('homeEmail').value='demo@magical.example';clearOtp();
+ homeShow('homeDash');
+}
+function homeSignOut(){
+ homeDemoSession=null;homeConnections.clear();saveHomeDemo();homeProviderChoice=null;homeSelectedService=null;clearOtp();homeShow('homeAuth');
+}
+function updateHomeDash(){
+ if(!homeDemoSession)return;
+ $('homeAccount').textContent=homeDemoSession.provider==='Email security code'?'Demo email account':'Demo '+homeDemoSession.provider+' account';
+ $('homeIdentity').textContent='Demo session · '+homeDemoSession.provider;
+ $('homeMilestone').textContent=verified===10?'All milestones verified':'Milestone '+(current().m+1)+' · '+milestones[current().m].short;
+ $('connectionCount').textContent=homeConnections.size+' demo connected';
+ const tiles=homeServices.map(s=>{
+   const b=document.createElement('button');b.type='button';b.className='hTile';b.dataset.connected=String(homeConnections.has(s.id));
+   const row=document.createElement('div');row.className='hTileRow';const arrow=document.createElement('span');arrow.className='hTileArrow';arrow.textContent='›';row.append(serviceIcon(s),arrow);
+   const details=document.createElement('div');const name=document.createElement('b');name.textContent=s.name;const status=document.createElement('small');status.textContent=homeConnections.has(s.id)?'✓ Demo connected':s.purpose+' · Not connected';details.append(name,status);b.append(row,details);b.onclick=()=>openService(s.id);return b;
+ });
+ $('homeServices').replaceChildren(...tiles);
+}
+function openService(id){
+ if(!homeDemoSession)return;
+ const s=homeServices.find(x=>x.id===id);if(!s)return;homeSelectedService=id;
+ $('serviceTitle').textContent=s.name;$('servicePurpose').textContent=s.purpose;$('serviceIcon').textContent=s.symbol;$('serviceIcon').style.setProperty('--hc',s.color);
+ $('serviceDescription').textContent=s.description;
+ $('servicePermissions').replaceChildren(...s.permissions.map(permission=>{const li=document.createElement('li');li.textContent=permission;return li}));
+ updateServiceStatus();homeShow('homeService');
+}
+function updateServiceStatus(){
+ const connected=homeConnections.has(homeSelectedService);$('serviceStatus').textContent=connected?'Demo connected':'Not connected';$('toggleService').textContent=connected?'Disconnect demo service':'Connect in demo';
+}
+function toggleHomeService(){
+ if(!homeDemoSession||!homeSelectedService)return;
+ if(homeConnections.has(homeSelectedService))homeConnections.delete(homeSelectedService);else homeConnections.add(homeSelectedService);
+ saveHomeDemo();updateServiceStatus();
+}
+function clearOtp(){otpDigits.forEach(d=>d.value='');$('otpStatus').textContent='';$('otpStatus').classList.remove('error')}
+function verifyHomeOtp(){
+ if(homeView!=='homeOtp')return;
+ const code=otpDigits.map(d=>d.value).join('');
+ if(code.length!==6){$('otpStatus').textContent='Enter all six digits.';$('otpStatus').classList.add('error');return}
+ if(code!=='482617'){$('otpStatus').textContent='Incorrect demo code. Try 482617.';$('otpStatus').classList.add('error');return}
+ homeSignIn('Email security code');
+}
+function enterOtp(i,value){
+ if(homeView!=='homeOtp')return;
+ const numbers=String(value).replace(/[^0-9]/g,'');
+ if(!numbers){otpDigits[i].value='';return}
+ // Accept both individually entered digits and a full code pasted/autofilled in any field.
+ const start=numbers.length>=6?0:i;
+ for(let k=0;k<numbers.length&&start+k<6;k++)otpDigits[start+k].value=numbers[k];
+ const next=start+numbers.length;
+ if(next<6)otpDigits[next].focus();
+ if(otpDigits.every(d=>d.value.length===1))verifyHomeOtp();
+}
+function initHome(){
+ loadHomeDemo();
+ for(let i=0;i<6;i++){
+  const d=document.createElement('input');d.className='hDigit';d.type='text';d.inputMode='numeric';d.autocomplete=i===0?'one-time-code':'off';d.setAttribute('aria-label','Security code digit '+(i+1));d.setAttribute('pattern','[0-9]*');
+  d.addEventListener('input',()=>enterOtp(i,d.value));
+  d.addEventListener('paste',e=>{e.preventDefault();enterOtp(i,e.clipboardData.getData('text'))});
+  d.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!d.value&&i>0){e.preventDefault();otpDigits[i-1].value='';otpDigits[i-1].focus()}else if(e.key==='ArrowLeft'&&i>0)otpDigits[i-1].focus();else if(e.key==='ArrowRight'&&i<5)otpDigits[i+1].focus()});
+  otpDigits.push(d);$('otpInputs').append(d);
+ }
+ $('homeProviders').replaceChildren(...homeServices.map(s=>{
+  const b=document.createElement('button');b.type='button';b.className='hProvider';b.append(serviceIcon(s),document.createTextNode(s.name));b.onclick=()=>{homeProviderChoice=s;$('providerTitle').textContent='Continue with '+s.name;$('providerIcon').textContent=s.symbol;$('providerIcon').style.setProperty('--hc',s.color);homeShow('homeProvider')};return b;
+ }));
+ $('homeBtn').onclick=openHome;$('closeHome').onclick=closeHome;
+ $('homeLayer').addEventListener('click',e=>{if(e.target===$('homeLayer'))closeHome()});
+ $('homeEmailForm').addEventListener('submit',e=>{e.preventDefault();const email=$('homeEmail').value.trim();if(!email.includes('@')){$('homeEmailStatus').textContent='Enter a valid email address for the demo.';return}$('homeEmailStatus').textContent='';$('otpDestination').textContent='Demo security code for '+email+'.';clearOtp();homeShow('homeOtp');otpDigits[0].focus()});
+ $('otpForm').addEventListener('submit',e=>{e.preventDefault();verifyHomeOtp()});
+ $('otpBack').onclick=()=>{clearOtp();homeShow('homeAuth')};
+ $('resendCode').onclick=()=>{clearOtp();$('otpStatus').textContent='Demo code is ready: 482617.';otpDigits[0].focus()};
+ $('providerBack').onclick=()=>homeShow('homeAuth');$('confirmProvider').onclick=()=>{if(homeProviderChoice)homeSignIn(homeProviderChoice.name)};
+ $('homeSignout').onclick=homeSignOut;$('instructionsBtn').onclick=()=>homeShow('homeInstructions');$('instructionsBack').onclick=()=>homeShow('homeDash');
+ $('resumeBtn').onclick=closeHome;$('instructionsResume').onclick=closeHome;$('serviceBack').onclick=()=>homeShow('homeDash');$('toggleService').onclick=toggleHomeService;
+ document.addEventListener('keydown',e=>{
+  if(!homeOpen())return;
+  if(e.key==='Escape'){e.preventDefault();closeHome()}
+ });
+}
+initHome();
+
 reset();
 </script>
 </body>
