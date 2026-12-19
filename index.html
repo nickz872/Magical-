@@ -34,8 +34,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .live{margin-left:auto;font-size:11px;font-weight:600;color:var(--teal);display:flex;align-items:center;gap:6px}
 .live i{width:7px;height:7px;border-radius:50%;background:var(--teal);animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.25}}
-.feed{flex:1;overflow-y:auto;padding:14px 0 6px;display:flex;flex-direction:column;gap:12px;scrollbar-width:none}
-.feed::-webkit-scrollbar{display:none}
+.feed{flex:1 1 0;min-height:0;position:relative;overflow-y:auto;overflow-x:hidden;padding:14px 7px 6px 0;display:flex;flex-direction:column;gap:12px;overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.feed,.learnfeed{scrollbar-width:thin;scrollbar-color:var(--violet) var(--line);scrollbar-gutter:stable}
+.feed::-webkit-scrollbar,.learnfeed::-webkit-scrollbar{display:block;width:6px}
+.feed::-webkit-scrollbar-track,.learnfeed::-webkit-scrollbar-track{background:var(--line);border-radius:8px}
+.feed::-webkit-scrollbar-thumb,.learnfeed::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--violet) 70%,var(--mute));border-radius:8px}
+.feed>.m,.feed>.spinner-wrap,.learnfeed>.answer,.learnfeed>.question{flex-shrink:0}
+.feed:focus-visible,.learnfeed:focus-visible{outline:2px solid var(--violet);outline-offset:-2px;border-radius:10px}
 .m{display:flex;gap:9px;align-items:flex-start;animation:in .45s ease both}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
 .av{flex:none;width:26px;height:26px;border-radius:9px;font-size:11px;font-weight:700;display:grid;place-items:center;color:#0a0f1f}
@@ -119,6 +124,10 @@ body[data-busy="true"] .card[data-pos="0"] .live i{animation:pulse 1.6s infinite
 .bub{font-size:13px;line-height:1.55;padding:10px 12px}
 .bub b{color:var(--text)}
 .bub em{font-size:10px}
+.prompt-message .bub{flex:1;border-color:color-mix(in srgb,var(--violet) 46%,var(--line));padding:11px 12px}
+.prompt-message .bub em{color:var(--violet);font-size:11px;letter-spacing:.1px;margin-bottom:7px}
+.prompt-text{font:inherit;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;color:var(--text);margin:0}
+.prompt-meta{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:600;color:var(--teal);margin-top:10px;padding-top:8px;border-top:1px solid var(--line);line-height:1.5}
 .cf{font-size:10px}
 .completion{display:inline-flex;align-items:center;padding:4px 8px;border-radius:8px;background:color-mix(in srgb,var(--teal) 15%,transparent);color:var(--teal);font-size:11px;font-weight:700;margin-top:7px}
 .spinner-wrap{display:flex;align-items:center;gap:11px;padding:9px 0;color:var(--mute);font-size:12px}
@@ -161,7 +170,7 @@ body[data-busy="true"] .card[data-pos="0"] .live i{animation:pulse 1.6s infinite
 .learnhead small{display:block;font-size:10px;color:var(--mute);margin-top:3px}
 .learnhead .close{margin-left:auto}
 .context{padding:9px 10px;border-radius:10px;background:var(--card2);color:var(--mute);line-height:1.45;font-size:11px;margin:10px 0}
-.learnfeed{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;min-height:0}
+.learnfeed{flex:1 1 0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:10px;min-height:0;padding-right:6px;overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .answer,.question{padding:11px 12px;border:1px solid var(--line);border-radius:15px;font-size:13px;line-height:1.5;max-width:90%;overflow-wrap:anywhere}
 .answer{align-self:flex-start;background:var(--card2)}
 .question{align-self:flex-end;background:color-mix(in srgb,var(--violet) 15%,var(--card));border-color:transparent}
@@ -197,7 +206,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline
 <div class="toast" id="toast" role="status"></div>
 <div class="learn" id="learn" role="dialog" aria-modal="true" aria-label="Perplexity learning mode" inert>
   <section class="learnpanel"><div class="grab"></div><header class="learnhead"><div class="orb">P</div><div><b>Perplexity</b><small>Private learning mode · read-only</small></div><button class="close" id="closeLearn" aria-label="Close learning mode">×</button></header>
-  <div class="context" id="learnContext"></div><div class="learnfeed" id="learnFeed" aria-live="polite"></div>
+  <div class="context" id="learnContext"></div><div class="learnfeed" id="learnFeed" aria-live="polite" tabindex="0" aria-label="Perplexity conversation; scroll to read earlier messages"></div>
   <div class="suggestions" id="suggestions"></div>
   <form class="ask" id="ask"><input id="question" placeholder="Ask what is happening…" autocomplete="off" aria-label="Your question"><button type="submit" aria-label="Send question">↑</button></form>
   <div class="learnfoot">Simulated educational answers · no project changes</div></section>
@@ -224,6 +233,83 @@ const milestones=[
  {name:'Production Launch & Operations',short:'Production Launch',task:'Prepare release, production checks, monitoring and rollback procedures.',work:'Prepared release notes, deployment checklist and monitoring configuration. Production authorization would be required in a real project.',test:'Release readiness, smoke tests and operational checklist pass in the prototype.'}
 ];
 const make=(agent,label,prompt,reply,extra={})=>({agent,label,prompt,reply,...extra});
+const engineeringDetails={
+  1:{
+    deliverables:['Inspect the repository and approved technology stack. Establish the Next.js development environment and dependency manifest.','Prepare Vercel preview deployment and document Supabase connection configuration using environment variable names only.','Add build and type-check commands and report any infrastructure blockers.'],
+    limits:'Do not build database tables, authentication UI, business logic, billing, or future integrations.',
+    checks:['Run dependency installation, type checking and a production build.','Confirm the repository is clean of secret values and the preview target is configured.']
+  },
+  2:{
+    deliverables:['Design the projects, milestones and task records required by the approved blueprint.','Create versioned Supabase SQL migrations for relations, constraints and indexes.','Enable Row Level Security and test project ownership at the database boundary.'],
+    limits:'Do not implement login screens, frontend pages, billing, or unrelated schema changes.',
+    checks:['Apply migrations to a test environment and confirm schema constraints.','Verify an authorized project member can access their own records and a different user cannot.']
+  },
+  3:{
+    deliverables:['Implement one-time email code authentication, including the input and verification flow.','Integrate session handling and protected routes.','Enforce role and project access checks server-side and return safe errors.'],
+    limits:'Do not introduce passwords, unrelated features, billing or redesign the database.',
+    checks:['Verify valid and invalid codes, expired sessions, signed-out access and cross-user denial.','Check the sign-in flow at mobile viewport sizes.']
+  },
+  4:{
+    deliverables:['Use Claude’s approved milestone-specific visual prototype as the design reference.','Implement responsive screens, navigation, accessible controls, feedback and loading states.','Use the existing authentication and backend contracts without modifying them outside the scope.'],
+    limits:'Do not introduce new business workflows, third-party integrations, billing or speculative redesigns.',
+    checks:['Verify mobile and desktop layouts, keyboard navigation, accessible labels and form feedback.','Compare implemented screens against the approved prototype.']
+  },
+  5:{
+    deliverables:['Implement project creation and the sequential task/milestone state machine.','Reject duplicate actions and attempts to advance an unverified milestone.','Persist authorized state transitions and provide clear success or failure feedback.'],
+    limits:'Do not add integrations, payment processing, admin dashboards or speculative features.',
+    checks:['Create a project, execute the expected transition and attempt an unauthorized transition.','Repeat the same action and verify idempotent handling.']
+  },
+  6:{
+    deliverables:['Integrate only external services permitted by the approved Seed Contract.','Keep credentials server-side; handle failures, retries and webhook signatures where applicable.','Document required environment variable names and integration test procedures.'],
+    limits:'Do not connect unsupported services, expose secrets, trigger production operations or add billing.',
+    checks:['Test authenticated requests, invalid credentials, failed dependencies and signed webhook events in test mode.','Confirm retry and error handling does not duplicate side effects.']
+  },
+  7:{
+    deliverables:['Implement approved pricing, sandbox checkout and server-side entitlement handling.','Create role-protected administration workflows and verify authorization.','Handle sandbox payment/webhook events idempotently and document test fixtures.'],
+    limits:'Do not take live payments, change pricing without approval, or alter unrelated project features.',
+    checks:['Complete a simulated checkout and verify the entitlement becomes active.','Replay a sandbox webhook and confirm no duplicate update; test non-admin access denial.']
+  },
+  8:{
+    deliverables:['Review authorization, tenant isolation, input validation and secret handling.','Run regression tests across verified milestones and correct confirmed defects only.','Evaluate performance, accessibility and reliability; document remaining risks.'],
+    limits:'Do not launch production, add features, or perform unrelated refactors.',
+    checks:['Execute regression, security and accessibility checks; record actual outcomes and unresolved findings.','Confirm fixes do not break previously verified behavior.']
+  },
+  9:{
+    deliverables:['Prepare release notes, deployment configuration, monitoring and rollback procedures.','Conduct pre-production smoke checks against the approved deployment target.','Request explicit authorization before production deployment or any live financial operation.'],
+    limits:'Do not deploy to production without approval or add unapproved features.',
+    checks:['Verify build, smoke tests, monitoring readiness and rollback checklist.','Report release readiness and any blockers before requesting launch approval.']
+  }
+};
+function masterPrompt(m){
+  const d=milestones[m],n=m+1,e=engineeringDetails[m];
+  return [
+    'MASTER PROMPT — MILESTONE #'+n,
+    d.name,
+    '',
+    'PROJECT: Linear Prompt Machine',
+    'ROLE: Software Engineer (Codex)',
+    '',
+    'ENGINEERING CONTRACT',
+    'Operate under the approved Master Blueprint and Seed Contract. Manus has verified Milestone #'+m+'. Execute only Milestone #'+n+'; do not begin future milestones.',
+    '',
+    'OBJECTIVE',
+    d.task,
+    '',
+    'REQUIRED DELIVERABLES',
+    ...e.deliverables.map((v,i)=>(i+1)+'. '+v),
+    '',
+    'OUT OF BOUNDS',
+    e.limits,
+    'Do not rename existing tables, routes or functions unless explicitly required. No speculative refactors. Never expose or commit credentials.',
+    '',
+    'VERIFICATION TEST',
+    ...e.checks.map((v,i)=>(i+1)+'. '+v),
+    'Acceptance: '+d.test,
+    '',
+    'HANDOFF',
+    'Return exact changed file paths, complete implementation details, migration or environment variable requirements, and actual test results. Do not claim that an unrun test passed. Stop and send the evidence to Manus. Unlock the next milestone only after independent verification.'
+  ].join('\n');
+}
 function roadmap(){
   const result= [
     {...make('Claude','Begin discovery','Review the sample project brief. Establish objectives, user journeys and unresolved requirements.','Linear Prompt Machine will guide SaaS development through verified milestones. The sample project uses Next.js, Supabase, GitHub and Vercel. Core requirements and assumptions are documented.'),m:0},
@@ -235,9 +321,10 @@ function roadmap(){
   ];
   for(let m=1;m<milestones.length;m++){
     const num=m+1, d=milestones[m];
-    result.push({...make('Gemini','Generate Master Prompt #'+num,'Manus tested and verified Milestone #'+m+'. Generate the Master Prompt for Milestone #'+num+' only. Include scope, out-of-bounds requirements and acceptance criteria.','Master Prompt #'+num+' — '+d.name+'. '+d.task+' Advance only after independent verification.'),m});
+    const prompt=masterPrompt(m);
+    result.push({...make('Gemini','Generate Master Prompt #'+num,'Manus tested and verified Milestone #'+m+'. Generate the complete Master Prompt for Milestone #'+num+' only, using the approved Master Blueprint and Seed Contract. Include the objective, deliverables, out-of-bounds requirements, acceptance tests and the handoff to Manus.',prompt,{replyKind:'generated',promptNumber:num}),m});
     if(m===4) result.push({...make('Claude','Create visual prototype','Generate a responsive UI prototype for this milestone using the approved architecture and visual requirements.','Prototype ready: responsive layout, accessible navigation, clear loading states and the approved visual design. Codex may now implement these screens.'),m});
-    result.push({...make('Codex','Paste to Codex','Execute Master Prompt #'+num+' within the approved boundaries. '+d.task,d.work),m});
+    result.push({...make('Codex','Paste to Codex',prompt,d.work,{promptKind:'forwarded',promptNumber:num}),m});
     if(m===2){
       result.push({...make('Manus','Test with Manus','Run independent database acceptance tests and return VERIFIED only if every check passes.','One simulated check failed: a cross-project read was not rejected by an access policy. The milestone remains locked.',{failed:true}),m});
       result.push({...make('Codex','Resolve access-policy issue','Correct only the access-policy failure identified by Manus. Preserve the existing schema and scope.','Applied the minimal access-policy correction and prepared evidence for independent retesting.'),m});
@@ -252,7 +339,7 @@ let active=0,index=0,verified=0,busy=false,unread=0,log=[],holdTimer=null,holdin
 names.forEach((name,i)=>{
  const a=A[name],el=document.createElement('section');
  el.className='card';el.setAttribute('aria-label',name+' workspace');
- el.innerHTML='<div class="ch"><div class="orb" style="background:'+a.color+'">'+a.glyph+'</div><div><b>'+name+'</b><small>'+a.role+'</small></div><span class="live"><i></i><span class="liveText">Ready</span></span></div><div class="feed" role="log" aria-live="polite"></div><div class="cf">Orchestrated by NickBot</div>';
+ el.innerHTML='<div class="ch"><div class="orb" style="background:'+a.color+'">'+a.glyph+'</div><div><b>'+name+'</b><small>'+a.role+'</small></div><span class="live"><i></i><span class="liveText">Ready</span></span></div><div class="feed" role="log" aria-live="polite" tabindex="0" aria-label="Scrollable '+name+' conversation"></div><div class="cf">Orchestrated by NickBot</div>';
  $('stage').append(el);cards.push(el);feeds.push(el.querySelector('.feed'));
 });
 function showAgent(i){
@@ -264,13 +351,21 @@ function showAgent(i){
   el.querySelector('.liveText').textContent=k===i&&busy?'Working':'Ready';
  });
 }
-function add(i,who,message,flag){
- const el=document.createElement('div');el.className='m'+(who==='NickBot'?' handoff':'');
+function add(i,who,message,flag,kind,number){
+ const el=document.createElement('div');el.className='m'+(who==='NickBot'?' handoff':'')+(kind?' prompt-message':'');
  const av=document.createElement('div');av.className='av';av.style.background=A[who].color;av.textContent=A[who].glyph;
  const b=document.createElement('div');b.className='bub';
- const em=document.createElement('em');em.textContent=who==='NickBot'?'NickBot · automated handoff':who;b.append(em,document.createTextNode(message));
+ const em=document.createElement('em');
+ em.textContent=kind==='generated'?'Gemini · Master Prompt #'+number:kind==='forwarded'?'NickBot · Exact prompt from Gemini':who==='NickBot'?'NickBot · Prompt sent to '+names[i]:who;
+ b.append(em);
+ if(kind){
+  const content=document.createElement('div');content.className='prompt-text';content.textContent=message;b.append(content);
+  const meta=document.createElement('div');meta.className='prompt-meta';meta.textContent=kind==='generated'?'✓ Ready to send to Codex · full prompt':'✓ Transferred unchanged from Gemini';b.append(meta);
+ }else b.append(document.createTextNode(message));
  if(flag){const tag=document.createElement('span');tag.className='completion';tag.textContent=flag;if(flag==='ISSUE FOUND'){tag.style.color='var(--amber)';tag.style.background='color-mix(in srgb,var(--amber) 15%,transparent)'}b.append(document.createElement('br'),tag);}
- el.append(av,b);feeds[i].append(el);feeds[i].scrollTop=feeds[i].scrollHeight;
+ el.append(av,b);feeds[i].append(el);
+ // Long master prompts start at their heading rather than jumping to the end.
+ feeds[i].scrollTop=kind?el.offsetTop:feeds[i].scrollHeight;
 }
 function spinner(i){
  const el=document.createElement('div');el.className='spinner-wrap';el.setAttribute('role','status');el.innerHTML='<div class="spinner" aria-hidden="true"></div><span>'+names[i]+' is working…</span>';feeds[i].append(el);feeds[i].scrollTop=feeds[i].scrollHeight;return el;
@@ -300,10 +395,10 @@ async function advance(){
  if(index===workflow.length){openSheet('road');return}
  const x=current();busy=true;showAgent(names.indexOf(x.agent));render();
  await sleep(300);
- add(active,'NickBot',x.prompt);
+ add(active,'NickBot',x.prompt,null,x.promptKind,x.promptNumber);
  const running=spinner(active);
  await sleep(1450);
- running.remove();add(active,x.agent,x.reply,x.verified?'VERIFIED':x.failed?'ISSUE FOUND':null);
+ running.remove();add(active,x.agent,x.reply,x.verified?'VERIFIED':x.failed?'ISSUE FOUND':null,x.replyKind,x.promptNumber);
  if(x.verified){verified=x.m+1;notify('Milestone '+(x.m+1)+' verified',milestones[x.m].name+' · acceptance checks passed in the prototype.')}
  if(x.failed)notify('Milestone '+(x.m+1)+' needs a correction','Manus reported a simulated access-policy issue. Codex will make the minimal fix.');
  index++;busy=false;showAgent(active);render();
