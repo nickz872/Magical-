@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Magical · Click to build</title>
+<title>Magical · Linear Software Development Orchestration</title>
+<meta name="description" content="Magical orchestrates AI-assisted software development one verified engineering milestone at a time. Click to build. Hold to understand.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#eef0fb">
 <style>
@@ -89,7 +90,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 :root{--w:min(81vw,460px)}
 body{min-height:100%;height:100dvh;overflow:hidden}
 .top{max-width:780px;width:100%;margin:auto auto 0;padding:18px 20px 8px}
-.brand{display:flex;gap:10px;align-items:center}
+.brand{display:flex;gap:10px;align-items:center;min-width:0}.brand>div:last-child{min-width:0}.brand small{line-height:1.3;text-wrap:balance}.brand .mark{flex-shrink:0}.actions{flex-shrink:0}
 .mark{width:38px;height:38px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#af9aff,#7b95ed 48%,#68ddbb);box-shadow:inset 0 1px 1px #fff9,0 6px 18px #6f5cff35;color:#fff}
 .mark svg{width:22px;height:22px}
 .top h1{font-size:20px;letter-spacing:-.7px}
@@ -257,13 +258,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline
 </head>
 <body>
 <header class="top">
-  <div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="white"><path d="M12 1c1.5 7 4 9.5 11 11-7 1.5-9.5 4-11 11C10.5 16 8 13.5 1 12 8 10.5 10.5 8 12 1Z"/></svg></div><div><h1>Magical</h1><small>Click to build. Hold to understand.</small></div></div>
+  <div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="white"><path d="M12 1c1.5 7 4 9.5 11 11-7 1.5-9.5 4-11 11C10.5 16 8 13.5 1 12 8 10.5 10.5 8 12 1Z"/></svg></div><div><h1>Magical</h1><small>Linear software development orchestration</small></div></div>
   <div class="actions">
   <button class="iconbtn" id="roadBtn" aria-label="Milestone roadmap" title="Milestone roadmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/></svg></button>
   <button class="bell" id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="badge" id="badge" hidden>0</span></button>
   </div>
 </header>
-<div class="project"><div><strong id="sub">Milestone 1 · Product Blueprint</strong><div id="projectName" style="margin-top:3px">Linear Prompt Machine</div></div><span class="demo">Prototype · simulated</span></div>
+<div class="project"><div><strong id="sub">Milestone 1 · Product Blueprint</strong><div id="projectName" style="margin-top:3px">Demo project · Linear Prompt Machine</div></div><span class="demo">Prototype · simulated</span></div>
 <div class="progress" role="progressbar" aria-label="Verified milestones" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><div id="progressFill"></div></div>
 <main class="stage" id="stage" aria-label="AI workspaces"></main>
 <footer class="dock">
@@ -290,7 +291,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline
     </header>
     <div class="homeScroll" id="homeScroll">
       <section class="hView" id="homeAuth">
-        <div><h1 class="hTitle">Welcome to Magical.</h1><p class="hIntro">Sign in or create your account without a password.</p></div>
+        <div><h1 class="hTitle">Welcome to Magical.</h1><p class="hIntro">Linear software development orchestration. Sign in or create your account without a password.</p></div>
         <div class="hDemo">Interactive prototype. Use the demo email and code. No real emails, credentials, accounts or permissions are requested.</div>
         <form class="hForm" id="homeEmailForm">
           <label for="homeEmail" class="hLabel">Email address</label>
@@ -320,7 +321,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline
         <button class="hPrimary" id="confirmProvider">Continue in demo</button>
       </section>
       <section class="hView" id="homeDash" hidden>
-        <div><h1 class="hTitle">Your workspace.</h1><p class="hIntro">Learn, configure your services and return to development.</p></div>
+        <div><h1 class="hTitle">Your workspace.</h1><p class="hIntro">Orchestrate your software development, one verified milestone at a time.</p></div>
         <div class="hAccount"><div class="homeMark" aria-hidden="true">✦</div><div class="hAccountText"><b id="homeAccount">Demo account</b><small id="homeIdentity">Demo session</small></div><button id="homeSignout">Sign out</button></div>
         <div class="hGrid">
           <button class="hTile" id="instructionsBtn"><div class="hTileRow"><div class="hServiceIcon" style="--hc:#8fe9cf">?</div><span class="hTileArrow">›</span></div><div><b>Instructions</b><small>How to build and learn</small></div></button>
@@ -331,7 +332,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline
       </section>
       <section class="hView" id="homeInstructions" hidden>
         <button class="hBack" id="instructionsBack">← Home</button>
-        <div><h1 class="hTitle">How Magical works.</h1><p class="hIntro">One button to build. Hold it to learn.</p></div>
+        <div><h1 class="hTitle">How Magical works.</h1><p class="hIntro">Linear development orchestration: click to build, hold to understand.</p></div>
         <div class="hCard"><h3>1. Tap to advance</h3><p>Each tap authorizes the next assignment. NickBot prepares the prompt and switches the active AI workspace. You can scroll the chat to read the exact instructions and responses.</p></div>
         <div class="hCard"><h3>2. Follow the engineering sequence</h3><p>Claude designs, Gemini plans, Codex implements and Manus verifies. If a test fails, the same milestone returns for correction. No later milestone is unlocked until verification.</p></div>
         <div class="hCard"><h3>3. Hold to understand</h3><p>Press and hold the Magical Button to reveal Perplexity’s learning window. Ask about the project without changing the workflow.</p></div>
