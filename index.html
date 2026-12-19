@@ -190,6 +190,26 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline
 .homeButton svg{width:17px;height:17px;color:var(--teal)}
 .homeButton:active{transform:scale(.985)}
 .card.homeLayer{--hbg:#05090d;--hpanel:#101b24;--hline:#233941;--htext:#f0fafc;--hmute:#9eafb9;--haqua:#79e9c5;--hblue:#78baff;padding:0;background:#061012;border-color:#31505a;color:var(--htext)}
+
+/* The same Home carousel card expands for authentication, then folds back into the deck. */
+.authBackdrop{position:fixed;inset:0;z-index:55;background:linear-gradient(145deg,#030b16a8,#031b1bc2);backdrop-filter:blur(5px) saturate(.78);-webkit-backdrop-filter:blur(5px) saturate(.78);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .72s cubic-bezier(.18,.72,.25,1),visibility .72s}
+body[data-home-mode="auth"] .authBackdrop{opacity:1;visibility:visible;pointer-events:auto}
+body[data-home-mode="settling"] .authBackdrop{visibility:visible}
+.stage[data-home-mode="auth"],.stage[data-home-mode="settling"],.stage[data-home-mode="home"]{overflow:visible}
+.stage[data-home-mode="auth"],.stage[data-home-mode="settling"]{z-index:56}
+.stage[data-home-mode="auth"] .card:not(.homeLayer){opacity:.12;filter:blur(4px) brightness(.6)}
+.stage[data-home-mode="auth"] .card[data-pos="hidden"]{opacity:0}
+.card.homeLayer{--home-rest-width:calc(var(--w) + 18px);width:var(--home-rest-width);margin-left:calc(var(--home-rest-width) / -2);top:-8px;bottom:auto;height:calc(100% + 16px);transition:width .9s cubic-bezier(.2,.78,.18,1),height .9s cubic-bezier(.2,.78,.18,1),top .9s cubic-bezier(.2,.78,.18,1),margin-left .9s cubic-bezier(.2,.78,.18,1),border-radius .9s cubic-bezier(.2,.78,.18,1),transform .95s cubic-bezier(.2,.8,.2,1),opacity .95s,filter .95s,box-shadow .9s;box-shadow:0 24px 65px -22px #03121a88}
+.card.homeLayer[data-home-size="auth"][data-pos="0"]{width:var(--auth-home-width,min(93vw,560px));margin-left:calc(var(--auth-home-width,min(93vw,560px)) / -2);height:var(--auth-home-height,86dvh);top:var(--auth-home-top,-35px);border-radius:32px;border-color:#3d807e;box-shadow:0 24px 80px -16px #000c,0 0 30px #48dfba30,inset 0 1px #baf8ed20;animation:homeRise .8s cubic-bezier(.18,.8,.22,1) both}
+@keyframes homeRise{from{opacity:0;transform:translateY(22px) scale(.94);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.card.homeLayer[data-home-size="settling"][data-pos="0"]{animation:homeGlow .9s ease-out both}
+@keyframes homeGlow{0%{box-shadow:0 24px 85px -16px #000b,0 0 32px #5bc9e258,inset 0 1px #c0fff343}38%{box-shadow:0 20px 64px -15px #0323298f,0 0 50px #67e3bb74,0 0 14px #6299e28a}100%{box-shadow:0 24px 65px -22px #03121a88}}
+.card.homeLayer::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;transform:translateX(-110%);background:linear-gradient(110deg,transparent 27%,#b2fce91b 40%,#83caff3d 49%,#a2ffc91b 55%,transparent 72%)}
+.card.homeLayer[data-home-size="settling"][data-pos="0"]::after{animation:homeSheen .8s ease-out both}
+@keyframes homeSheen{0%{transform:translateX(-110%);opacity:0}20%{opacity:1}75%{opacity:.65}100%{transform:translateX(110%);opacity:0}}
+@media(max-height:620px){.card.homeLayer{top:-5px;height:calc(100% + 10px)}}
+@media(prefers-reduced-motion:reduce){.card.homeLayer,.authBackdrop{transition:none!important;animation:none!important}.card.homeLayer::after{animation:none!important}}
+
 .homeLayer[hidden],.homeClose[hidden]{display:none!important}
 .homeWindow{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;isolation:isolate;background:radial-gradient(ellipse at 2% 0%,#10555145,transparent 44%),radial-gradient(ellipse at 100% 5%,#123d784f,transparent 50%),linear-gradient(165deg,#08151b,#05090d 48%,#061012);color:var(--htext);border-radius:inherit;overflow:hidden}
 .homeButton[aria-current="page"]{border-color:var(--teal);color:var(--teal)}
@@ -273,6 +293,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline
 <button class="homeButton" id="homeBtn" aria-label="Show Magical Home workspace" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10H15v-6H9v6H3z"/></svg>Home</button>
 <div class="hold-tip" id="holdTip">Tap to advance · Hold to ask Perplexity</div>
 </footer>
+<div class="authBackdrop" id="authBackdrop" aria-hidden="true"></div>
 <div class="veil" id="veil"></div>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Project information" inert><div class="grab"></div><div class="sheethead"><h2 id="sheetTitle">Notifications</h2><button class="close" id="closeSheet" aria-label="Close dialog">×</button></div><div id="sheetBody"></div></section>
 <div class="toast" id="toast" role="status"></div>
@@ -534,6 +555,7 @@ function spinner(i){
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function current(){return workflow[Math.min(index,workflow.length-1)]}
 function render(){
+ updateHomePresentation();
  if(homeOpen()&&homeView==='homeDash')updateHomeDash();
  const x=current(),complete=index===workflow.length, n=complete?9:x.m;
  $('sub').textContent=!homeDemoSession?'Home · Sign in to begin':complete?'All 10 milestones verified':'Milestone '+(n+1)+' · '+milestones[n].short;
@@ -541,7 +563,7 @@ function render(){
  $('steps').replaceChildren(...milestones.map((m,i)=>{const e=document.createElement('i');e.className=i<verified?'done':(i===n&&!complete?'on':'');e.title=(i+1)+'. '+m.name;return e}));
  $('lab').textContent=!homeDemoSession?'Sign in to begin':complete?'Development complete':busy?'Working with '+x.agent+'…':x.label;
  $('hint').textContent=!homeDemoSession?'Home · Passwordless access':complete?'Tap to review your journey':busy?'Hold to learn while this runs':'Ready · '+x.agent+' · '+verified+'/10 milestones verified';
- $('magic').setAttribute('aria-disabled',String(busy||!homeDemoSession));
+ $('magic').setAttribute('aria-disabled',String(busy||homeSettling||!homeDemoSession));
  $('closeHome').hidden=!homeDemoSession||(index===0&&!busy);
  document.body.dataset.busy=String(busy);
  if(activeSheet==='road')renderRoad();
@@ -554,7 +576,7 @@ function notify(title,message){
 function badge(){$('badge').textContent=unread;$('badge').hidden=!unread}
 function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').classList.add('on');toastTimer=setTimeout(()=>$('toast').classList.remove('on'),2400)}
 async function advance(){
- if(busy||$('learn').classList.contains('on')||activeSheet)return;
+ if(busy||homeSettling||$('learn').classList.contains('on')||activeSheet)return;
  if(!homeDemoSession){openHome();return}
  if(index===workflow.length){openSheet('road');return}
  const x=current(),target=names.indexOf(x.agent);busy=true;showAgent(target);render();
@@ -583,7 +605,7 @@ $('magic').addEventListener('keydown',e=>{if(e.key===' '&&!e.repeat){holdTimer=s
 $('magic').addEventListener('keyup',()=>clearHold());
 
 function openSheet(which){
- if($('learn').classList.contains('on'))return;
+ if(!homeDemoSession||homeSettling||$('learn').classList.contains('on'))return;
  activeSheet=which;$('sheet').inert=false;$('sheet').classList.add('on');$('veil').classList.add('on');
  $('sheetTitle').textContent=which==='road'?'Engineering roadmap':'Notifications';
  if(which==='road')renderRoad();else{renderNotifications();unread=0;badge();log.forEach(x=>x.unread=false)}
@@ -613,7 +635,7 @@ function setLearnContext(){
  const x=current();$('learnContext').textContent=index===workflow.length?'Context: all 10 simulated milestones verified.':'Context: Milestone '+(x.m+1)+' · '+milestones[x.m].name+' · '+(busy?'Running: ':'Next action: ')+x.agent+' — '+x.label;
 }
 function openLearning(){
- if(!homeDemoSession||activeSheet||$('learn').classList.contains('on'))return;
+ if(!homeDemoSession||homeSettling||activeSheet||$('learn').classList.contains('on'))return;
  learnWasFocus=document.activeElement;$('learn').inert=false;$('learn').classList.add('on');setLearnContext();
  if(!$('learnFeed').children.length)learnMessage('answer','Ask me about the current milestone, the tools being used, or the meaning of an engineering decision. This learning window will not change or advance your project.');
  const suggestions=['What is happening right now?','Why do we verify each milestone?','What is Supabase?'];$('suggestions').replaceChildren(...suggestions.map(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>ask(q);return b}));
@@ -663,9 +685,38 @@ const homeServices=[
  {id:'google',name:'Google',symbol:'G',color:'#8dbdff',purpose:'Identity & Google services',description:'Configure supported Google identity or required service integrations.',permissions:['Request the minimum approved identity scope','Use approved Google service access only','Do not request unrelated data']}
 ];
 const homeViews=['homeAuth','homeOtp','homeProvider','homeDash','homeInstructions','homeService'];
-let homeView='homeAuth',homeProviderChoice=null,homeSelectedService=null,homeDemoSession=null,homeConnections=new Set(),otpDigits=[];
+let homeView='homeAuth',homeProviderChoice=null,homeSelectedService=null,homeDemoSession=null,homeConnections=new Set(),otpDigits=[],homeSettling=false,homeSettleTimer=null;
 const homeSessionKey='magical-home-demo-v1';
 function homeOpen(){return active===HOME_INDEX}
+
+function syncAuthHomeGeometry(){
+ const stage=$('stage'),rect=stage.getBoundingClientRect(),v=window.visualViewport;
+ // Center the larger authentication card in the visible viewport, not at the
+ // center of the smaller stage. It is still the same carousel card.
+ const viewHeight=v?.height||window.innerHeight, viewWidth=v?.width||window.innerWidth;
+ const viewportTop=v?.offsetTop||0;
+ const height=Math.max(1,Math.round(Math.min(viewHeight-28,Math.max(viewHeight*.89,rect.height+92))));
+ const width=Math.max(1,Math.round(Math.min(560,viewWidth*.93,rect.width-18)));
+ stage.style.setProperty('--auth-home-width',width+'px');
+ stage.style.setProperty('--auth-home-height',height+'px');
+ stage.style.setProperty('--auth-home-top',Math.round(viewportTop+(viewHeight-height)/2-rect.top)+'px');
+}
+function updateHomePresentation(){
+ const auth=homeOpen()&&!homeDemoSession;
+ const mode=auth?'auth':homeOpen()&&homeSettling?'settling':homeOpen()?'home':'carousel';
+ if(auth)syncAuthHomeGeometry();
+ $('stage').dataset.homeMode=mode;document.body.dataset.homeMode=mode;
+ $('homeLayer').dataset.homeSize=mode==='auth'?'auth':mode==='settling'?'settling':'rest';
+ $('homeLayer').setAttribute('role',auth?'dialog':'region');
+ if(auth)$('homeLayer').setAttribute('aria-modal','true');else $('homeLayer').removeAttribute('aria-modal');
+ // Keep the translucent backdrop truly modal for keyboard and touch users.
+ document.querySelectorAll('body > header, body > .project, body > .progress, body > footer').forEach(el=>{el.inert=auth});
+}
+function finishHomeSettle(){
+ homeSettling=false;homeSettleTimer=null;render();
+ if(homeOpen()&&homeView==='homeDash')$('magic').focus();
+}
+
 function loadHomeDemo(){
  try{const data=JSON.parse(sessionStorage.getItem(homeSessionKey)||'null');if(data&&data.demo===true&&typeof data.provider==='string'){homeDemoSession={provider:data.provider};homeConnections=new Set((data.connections||[]).filter(id=>homeServices.some(s=>s.id===id)))}}catch{}
 }
@@ -684,26 +735,34 @@ function openHome(){
  homeShow(homeDemoSession?'homeDash':'homeAuth');showAgent(HOME_INDEX);render();
 }
 function closeHome(){
- if(!homeOpen()||!homeDemoSession)return;
+ if(!homeOpen()||!homeDemoSession||homeSettling)return;
  showAgent(lastAgent);render();$('magic').focus();
 }
 function serviceIcon(s){
  const icon=document.createElement('span');icon.className='hServiceIcon';icon.style.setProperty('--hc',s.color);icon.textContent=s.symbol;return icon;
 }
 function homeSignIn(provider){
+ if(homeDemoSession)return;
+ const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches===true;
+ // Freeze the expanded position before switching the very same card to its
+ // resting dimensions. The CSS transition and fading backdrop form one reveal.
+ syncAuthHomeGeometry();
+ homeSettling=!reduce;
  homeDemoSession={provider};homeConnections=new Set();saveHomeDemo();
  $('homeEmail').value='demo@magical.example';clearOtp();
  homeShow('homeDash');showAgent(HOME_INDEX);render();
+ if(homeSettling){clearTimeout(homeSettleTimer);homeSettleTimer=setTimeout(finishHomeSettle,930)}
+ else $('magic').focus();
 }
 function homeSignOut(){
- if(busy)return;homeDemoSession=null;homeConnections.clear();saveHomeDemo();homeProviderChoice=null;homeSelectedService=null;clearOtp();homeShow('homeAuth');showAgent(HOME_INDEX);render();
+ if(busy||homeSettling)return;clearTimeout(homeSettleTimer);homeSettling=false;homeDemoSession=null;homeConnections.clear();saveHomeDemo();homeProviderChoice=null;homeSelectedService=null;clearOtp();homeShow('homeAuth');showAgent(HOME_INDEX);render();
 }
 function updateHomeDash(){
  if(!homeDemoSession)return;
  $('homeAccount').textContent=homeDemoSession.provider==='Email security code'?'Demo email account':'Demo '+homeDemoSession.provider+' account';
  $('homeIdentity').textContent='Demo session · '+homeDemoSession.provider;
  $('homeMilestone').textContent=index===0?'Tap Magical to begin the Master Blueprint':verified===10?'All milestones verified':'Milestone '+(current().m+1)+' · '+milestones[current().m].short;
- $('homeSignout').disabled=busy;
+ $('homeSignout').disabled=busy||homeSettling;
  $('connectionCount').textContent=homeConnections.size+' demo connected';
  const tiles=homeServices.map(s=>{
    const b=document.createElement('button');b.type='button';b.className='hTile';b.dataset.connected=String(homeConnections.has(s.id));
@@ -761,6 +820,11 @@ function initHome(){
   const b=document.createElement('button');b.type='button';b.className='hProvider';b.append(serviceIcon(s),document.createTextNode(s.name));b.onclick=()=>{homeProviderChoice=s;$('providerTitle').textContent='Continue with '+s.name;$('providerIcon').textContent=s.symbol;$('providerIcon').style.setProperty('--hc',s.color);homeShow('homeProvider')};return b;
  }));
  $('homeBtn').onclick=openHome;$('closeHome').onclick=closeHome;
+ const resizeAuth=()=>{if(homeOpen()&&!homeDemoSession)syncAuthHomeGeometry()};
+ window.addEventListener('resize',resizeAuth);
+ window.visualViewport?.addEventListener('resize',resizeAuth);
+ window.visualViewport?.addEventListener('scroll',resizeAuth);
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(resizeAuth).observe($('stage'));
  $('homeEmailForm').addEventListener('submit',e=>{e.preventDefault();const email=$('homeEmail').value.trim();if(!email.includes('@')){$('homeEmailStatus').textContent='Enter a valid email address for the demo.';return}$('homeEmailStatus').textContent='';$('otpDestination').textContent='Demo security code for '+email+'.';clearOtp();homeShow('homeOtp');otpDigits[0].focus()});
  $('otpForm').addEventListener('submit',e=>{e.preventDefault();verifyHomeOtp()});
  $('otpBack').onclick=()=>{clearOtp();homeShow('homeAuth')};
