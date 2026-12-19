@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Magical · Click to build</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef0fb">
+<style>
+
+:root{--bg:#eef0fb;--card:#ffffff;--card2:#f4f5fd;--text:#141a33;--mute:#6b7396;--line:#dfe2f3;--teal:#0fbf9f;--violet:#6f5cff;--amber:#e08a1e;--rose:#e0407a;--blue:#2f7fe0;--sh:0 30px 60px -20px rgba(40,50,120,.35);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070b18;--card:#111838;--card2:#182046;--text:#eef1ff;--mute:#8d96c0;--line:#252e5c;--teal:#4de8c8;--violet:#9b8cff;--amber:#ffb86b;--rose:#ff7aa8;--blue:#6fb4ff;--sh:0 30px 70px -20px rgba(0,0,0,.8)}}
+:root[data-theme="dark"]{--bg:#070b18;--card:#111838;--card2:#182046;--text:#eef1ff;--mute:#8d96c0;--line:#252e5c;--teal:#4de8c8;--violet:#9b8cff;--amber:#ffb86b;--rose:#ff7aa8;--blue:#6fb4ff;--sh:0 30px 70px -20px rgba(0,0,0,.8)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--violet) 22%,var(--bg)),var(--bg) 70%);color:var(--text);font-family:Sora,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 6px}
+.top h1{font-size:16px;font-weight:700;letter-spacing:.2px}
+.top small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.bell{position:relative;width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);display:grid;place-items:center;cursor:pointer}
+.bell svg{width:20px;height:20px}
+.badge{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;border-radius:10px;background:var(--rose);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+.badge[hidden]{display:none}
+.stage{flex:1;min-height:0;position:relative;perspective:1100px;perspective-origin:50% 38%;--w:min(80vw,350px);margin:10px 0}
+.card{position:absolute;top:0;bottom:0;left:50%;width:var(--w);margin-left:calc(var(--w)/-2);background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--sh);display:flex;flex-direction:column;overflow:hidden;padding:5%;transition:transform .95s cubic-bezier(.2,.8,.2,1),opacity .95s,filter .95s;backface-visibility:hidden}
+.card[data-pos="0"]{transform:none;opacity:1;z-index:3}
+.card[data-pos="-1"]{transform:translateX(-80%) translateZ(-300px) rotateY(44deg) scale(.92);opacity:.5;filter:blur(1.5px);z-index:1;cursor:pointer}
+.card[data-pos="1"]{transform:translateX(80%) translateZ(-300px) rotateY(-44deg) scale(.92);opacity:.5;filter:blur(1.5px);z-index:1;cursor:pointer}
+.ch{display:flex;align-items:center;gap:12px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+.orb{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;font-weight:700;font-size:15px;color:#0a0f1f}
+.ch b{font-size:15px;display:block}
+.ch small{color:var(--mute);font-size:12px}
+.live{margin-left:auto;font-size:11px;font-weight:600;color:var(--teal);display:flex;align-items:center;gap:6px}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--teal);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.feed{flex:1;overflow-y:auto;padding:14px 0 6px;display:flex;flex-direction:column;gap:12px;scrollbar-width:none}
+.feed::-webkit-scrollbar{display:none}
+.m{display:flex;gap:9px;align-items:flex-start;animation:in .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.av{flex:none;width:26px;height:26px;border-radius:9px;font-size:11px;font-weight:700;display:grid;place-items:center;color:#0a0f1f}
+.bub{background:var(--card2);border:1px solid var(--line);border-radius:6px 16px 16px 16px;padding:9px 12px;font-size:13px;line-height:1.45;max-width:100%;min-width:0}
+.bub em{display:block;font-style:normal;font-size:11px;color:var(--mute);margin-bottom:3px;font-weight:600}
+.dots{display:inline-flex;gap:4px;padding:4px 0}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--mute);animation:pulse 1s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+.tbl td,.tbl th{text-align:left;padding:6px 4px;border-top:1px solid var(--line);font-weight:400}
+.tbl th{color:var(--mute);font-weight:600;border-top:0}
+.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:9px;background:color-mix(in srgb,var(--teal) 20%,transparent);color:var(--teal);white-space:nowrap}
+.tag.w{background:color-mix(in srgb,var(--amber) 22%,transparent);color:var(--amber)}
+.bars{display:grid;gap:7px;margin-top:8px}
+.bar{display:grid;grid-template-columns:54px 1fr 32px;gap:8px;align-items:center;font-size:11px;color:var(--mute)}
+.bar span{height:8px;border-radius:5px;background:var(--line);overflow:hidden;display:block}
+.bar span i{display:block;height:100%;border-radius:5px;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.cf{padding:10px 0 0;font-size:11px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.cf::before{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--teal),var(--violet),var(--rose));opacity:.7;max-width:34px}
+.dock{padding:6px 20px 18px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.steps{display:flex;gap:7px}
+.steps i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:all .4s}
+.steps i.on{width:22px;border-radius:5px;background:var(--teal)}
+.steps i.done{background:var(--violet)}
+.magic{position:relative;width:100%;max-width:350px;border:0;border-radius:22px;padding:17px 20px;font:700 15px Sora,system-ui,sans-serif;color:#0a0f1f;cursor:pointer;background:linear-gradient(110deg,var(--teal),var(--violet),var(--rose),var(--teal));background-size:300% 100%;animation:flow 6s linear infinite;box-shadow:0 14px 36px -10px color-mix(in srgb,var(--violet) 70%,transparent);transition:transform .15s}
+.magic:active{transform:scale(.97)}
+.magic:disabled{filter:saturate(.5) brightness(.9);cursor:progress}
+.magic small{display:block;font-weight:600;font-size:11px;opacity:.7;margin-top:2px}
+.lab{display:block;transition:opacity .25s,transform .25s}
+.lab.out{opacity:0;transform:translateY(-8px)}
+@keyframes flow{to{background-position:300% 0}}
+.veil{position:fixed;inset:0;background:rgba(5,8,20,.55);opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
+.veil.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--card);border-radius:26px 26px 0 0;border:1px solid var(--line);padding:10px 20px calc(24px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .5s cubic-bezier(.2,.8,.2,1);max-height:70%;overflow:auto}
+.sheet.on{transform:none}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 14px}
+.sheet h2{font-size:16px;margin-bottom:12px}
+.nt{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.4}
+.nt p{color:var(--mute);font-size:12px;margin-top:2px}
+.nt.u b::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--rose);margin-left:8px}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translate(-50%,-30px);opacity:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 16px;font-size:12px;z-index:30;box-shadow:var(--sh);transition:all .5s cubic-bezier(.2,.8,.2,1);max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+
+/* Magical: preserve the original coverflow, with a single orchestrated workflow. */
+:root{--w:min(81vw,460px)}
+body{min-height:100%;height:100dvh;overflow:hidden}
+.top{max-width:780px;width:100%;margin:auto auto 0;padding:18px 20px 8px}
+.brand{display:flex;gap:10px;align-items:center}
+.mark{width:38px;height:38px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#af9aff,#7b95ed 48%,#68ddbb);box-shadow:inset 0 1px 1px #fff9,0 6px 18px #6f5cff35;color:#fff}
+.mark svg{width:22px;height:22px}
+.top h1{font-size:20px;letter-spacing:-.7px}
+.top small{font-size:11px}
+.actions{display:flex;gap:8px;align-items:center}
+.iconbtn{width:40px;height:40px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);display:grid;place-items:center;cursor:pointer}
+.iconbtn svg{width:18px;height:18px}
+.project{width:min(100% - 40px,740px);margin:6px auto 8px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--mute)}
+.project strong{color:var(--text);font-weight:650}
+.demo{font-size:10px;white-space:nowrap;border:1px solid var(--line);padding:4px 8px;border-radius:20px;background:var(--card)}
+.progress{width:min(100% - 40px,740px);margin:0 auto 7px;height:4px;border-radius:8px;background:var(--line);overflow:hidden}
+.progress div{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--teal),var(--violet));width:0%;transition:width .6s}
+.stage{--w:min(82vw,460px);margin:12px 0 4px;overflow:hidden;min-height:180px}
+.card{padding:17px;width:var(--w);border-radius:28px}
+.card[data-pos="0"]{filter:none}
+.card[data-pos="-1"],.card[data-pos="1"]{cursor:default;pointer-events:none}
+.card[data-pos="hidden"]{opacity:0;transform:translateZ(-600px) scale(.7);pointer-events:none;z-index:0}
+.ch{gap:11px}
+.orb{width:42px;height:42px;border-radius:14px;color:#fff;font-size:19px;box-shadow:inset 0 1px 0 #ffffff6b}
+.ch b{font-size:15px}
+.ch small{font-size:10px}
+.live{font-size:10px;white-space:nowrap}
+.live i{animation:none}
+body[data-busy="true"] .card[data-pos="0"] .live i{animation:pulse 1.6s infinite}
+.card:not([data-pos="0"]) .live{visibility:hidden}
+.feed{gap:14px}
+.m{gap:8px}
+.m .bub{overflow-wrap:anywhere}
+.m.handoff .bub{background:transparent;border:1px solid var(--line);color:var(--mute);font-size:12px}
+.m.handoff .av{background:linear-gradient(145deg,#a895f9,#68d9c4)!important;color:#fff}
+.av{color:#fff;flex:none}
+.bub{font-size:13px;line-height:1.55;padding:10px 12px}
+.bub b{color:var(--text)}
+.bub em{font-size:10px}
+.cf{font-size:10px}
+.completion{display:inline-flex;align-items:center;padding:4px 8px;border-radius:8px;background:color-mix(in srgb,var(--teal) 15%,transparent);color:var(--teal);font-size:11px;font-weight:700;margin-top:7px}
+.spinner-wrap{display:flex;align-items:center;gap:11px;padding:9px 0;color:var(--mute);font-size:12px}
+.spinner{width:37px;height:37px;flex:none;border-radius:50%;background:conic-gradient(from 30deg,transparent 4deg,#aab3f1 65deg,#7c60ef 150deg,#4ae1c0 260deg,#d9e5fb 315deg,transparent 360deg);mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));animation:spin 2.5s linear infinite;filter:drop-shadow(0 0 6px #8a75ff80)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dock{gap:9px;padding:6px 20px max(16px,env(safe-area-inset-bottom))}
+.steps{gap:5px}
+.steps i{width:6px;height:6px}
+.steps i.on{width:20px}
+.magic{max-width:460px;touch-action:none;-webkit-user-select:none;user-select:none;color:#fff;min-height:65px;isolation:isolate;overflow:hidden;border:1px solid #a3a7e6;background:linear-gradient(180deg,#6d6c89 0%,#4c4b6b 17%,#34344d 48%,#202033 52%,#363551 100%);box-shadow:inset 0 1px 1px #fff9,inset 0 -3px 3px #0005,0 10px 22px -8px #5145bd9c,0 0 16px #8b74ff45;animation:ready 3s ease-in-out infinite;border-radius:25px;padding:12px 14px}
+.magic::before{content:"";position:absolute;top:5px;left:8%;right:8%;height:19px;border-radius:50%;background:linear-gradient(180deg,#ffffff42,transparent);pointer-events:none;z-index:-1}
+.magic::after{content:"";position:absolute;bottom:2px;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,#86e3cd,#b6a3fd,transparent);pointer-events:none}
+.magic .lab{font-size:14px;line-height:1.3;max-width:100%;overflow-wrap:anywhere}
+.magic small{color:#d3d2e5;opacity:1;font-size:10px;line-height:1.3;margin-top:5px}
+.magic[aria-disabled="true"]{animation:none;cursor:progress;filter:saturate(.7)}
+.magic.holding{animation:none;border-color:#70e2c7;box-shadow:0 0 22px #5cddbd91,inset 0 1px 1px #fff8;transform:scale(.985)}
+@keyframes ready{50%{box-shadow:inset 0 1px 1px #fff9,inset 0 -3px 3px #0005,0 10px 25px -5px #5145bdaa,0 0 23px #9d87ff99}}
+.hold-tip{font-size:10px;color:var(--mute);text-align:center}
+.hold-tip button{border:none;background:none;color:var(--mute);font:inherit;cursor:pointer;padding:4px;text-decoration:underline;text-underline-offset:3px}
+.sheet{max-width:660px;margin:auto;max-height:80dvh}
+.sheethead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sheethead h2{margin:0}
+.close{font-size:21px;line-height:1;background:none;border:0;color:var(--mute);cursor:pointer;padding:7px}
+.sheetdesc{font-size:11px;color:var(--mute);margin:5px 0 9px;line-height:1.5}
+.nt .av{font-size:10px}
+.road{display:grid;gap:6px;margin-top:10px}
+.roadrow{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:9px;padding:8px;border-radius:10px;font-size:12px;border:1px solid var(--line)}
+.roadrow.active{border-color:var(--violet);background:color-mix(in srgb,var(--violet) 8%,var(--card))}
+.roadrow span:first-child{font-size:10px;color:var(--mute)}
+.roadrow small{font-size:10px;color:var(--mute)}
+.roadrow.done small{color:var(--teal)}
+.restart{width:100%;margin-top:14px;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--text);font-weight:600;cursor:pointer}
+.learn{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:#060a195c;backdrop-filter:blur(7px);opacity:0;pointer-events:none;transition:opacity .24s}
+.learn.on{opacity:1;pointer-events:auto}
+.learnpanel{width:min(100%,570px);height:min(84dvh,690px);max-height:100%;background:var(--card);border:1px solid var(--line);border-radius:28px 28px 0 0;padding:17px 18px max(17px,env(safe-area-inset-bottom));display:flex;flex-direction:column;transform:translateY(30px);transition:transform .3s}
+.learn.on .learnpanel{transform:none}
+.learnhead{display:flex;align-items:center;gap:10px;padding-bottom:13px;border-bottom:1px solid var(--line)}
+.learnhead .orb{background:#168f94}
+.learnhead b{font-size:15px}
+.learnhead small{display:block;font-size:10px;color:var(--mute);margin-top:3px}
+.learnhead .close{margin-left:auto}
+.context{padding:9px 10px;border-radius:10px;background:var(--card2);color:var(--mute);line-height:1.45;font-size:11px;margin:10px 0}
+.learnfeed{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;min-height:0}
+.answer,.question{padding:11px 12px;border:1px solid var(--line);border-radius:15px;font-size:13px;line-height:1.5;max-width:90%;overflow-wrap:anywhere}
+.answer{align-self:flex-start;background:var(--card2)}
+.question{align-self:flex-end;background:color-mix(in srgb,var(--violet) 15%,var(--card));border-color:transparent}
+.suggestions{display:flex;flex-wrap:wrap;gap:5px;padding:8px 0}
+.suggestions button{border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:10px;padding:7px 9px;cursor:pointer}
+.ask{display:flex;gap:7px;padding-top:8px;align-items:end}
+.ask input{min-width:0;flex:1;font-size:16px;border:1px solid var(--line);border-radius:15px;padding:12px;background:var(--card2);color:var(--text)}
+.ask button{width:44px;height:44px;border:0;border-radius:14px;background:var(--teal);color:#fff;font-size:21px;cursor:pointer}
+.learnfoot{font-size:10px;color:var(--mute);text-align:center;margin-top:8px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+@media(min-width:760px){.stage{--w:460px}.card{padding:22px}.top{padding-top:22px}.dock{padding-bottom:23px}.learn{align-items:center}.learnpanel{border-radius:27px}}
+@media(max-height:620px){.top{padding-top:7px;padding-bottom:2px}.project{margin:2px auto 3px}.stage{margin:3px 0}.dock{gap:5px;padding-bottom:8px}.magic{min-height:54px;padding:8px}.card{padding:11px}.ch{padding-bottom:5px}.feed{padding-top:8px}.hold-tip{font-size:9px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="white"><path d="M12 1c1.5 7 4 9.5 11 11-7 1.5-9.5 4-11 11C10.5 16 8 13.5 1 12 8 10.5 10.5 8 12 1Z"/></svg></div><div><h1>Magical</h1><small>Click to build. Hold to understand.</small></div></div>
+  <div class="actions">
+  <button class="iconbtn" id="roadBtn" aria-label="Milestone roadmap" title="Milestone roadmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/></svg></button>
+  <button class="bell" id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="badge" id="badge" hidden>0</span></button>
+  </div>
+</header>
+<div class="project"><div><strong id="sub">Milestone 1 · Product Blueprint</strong><div id="projectName" style="margin-top:3px">Linear Prompt Machine</div></div><span class="demo">Prototype · simulated</span></div>
+<div class="progress" role="progressbar" aria-label="Verified milestones" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><div id="progressFill"></div></div>
+<main class="stage" id="stage" aria-label="AI workspaces"></main>
+<footer class="dock">
+<div class="steps" id="steps" aria-label="Milestone progression"></div>
+<button class="magic" id="magic" aria-describedby="holdTip" aria-keyshortcuts="H" title="Click to advance. Hold for 0.65 seconds, or press H for learning mode."><span class="lab" id="lab">Begin discovery</span><small id="hint">Ready · Claude</small></button>
+<div class="hold-tip" id="holdTip">Tap to advance · Hold to ask Perplexity</div>
+</footer>
+<div class="veil" id="veil"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Project information" inert><div class="grab"></div><div class="sheethead"><h2 id="sheetTitle">Notifications</h2><button class="close" id="closeSheet" aria-label="Close dialog">×</button></div><div id="sheetBody"></div></section>
+<div class="toast" id="toast" role="status"></div>
+<div class="learn" id="learn" role="dialog" aria-modal="true" aria-label="Perplexity learning mode" inert>
+  <section class="learnpanel"><div class="grab"></div><header class="learnhead"><div class="orb">P</div><div><b>Perplexity</b><small>Private learning mode · read-only</small></div><button class="close" id="closeLearn" aria-label="Close learning mode">×</button></header>
+  <div class="context" id="learnContext"></div><div class="learnfeed" id="learnFeed" aria-live="polite"></div>
+  <div class="suggestions" id="suggestions"></div>
+  <form class="ask" id="ask"><input id="question" placeholder="Ask what is happening…" autocomplete="off" aria-label="Your question"><button type="submit" aria-label="Send question">↑</button></form>
+  <div class="learnfoot">Simulated educational answers · no project changes</div></section>
+</div>
+<script>
+const A={
+ Claude:{glyph:'Cl',color:'#d98162',role:'Architecture · visual design'},
+ Gemini:{glyph:'G',color:'#638beb',role:'Planning · engineering prompts'},
+ Codex:{glyph:'Cx',color:'#168d80',role:'Engineering · infrastructure'},
+ Manus:{glyph:'M',color:'#8772cf',role:'Research · independent verification'},
+ NickBot:{glyph:'✦',color:'#9687ed'}
+};
+const names=['Claude','Gemini','Codex','Manus'];
+const milestones=[
+ {name:'Product Blueprint & Engineering Contract',short:'Product Blueprint',task:'Define requirements, architecture, the Seed Contract and milestone boundaries before application code is written.',work:'Reviewed the proposed stack and infrastructure constraints. No application code was written.',test:'Blueprint, Seed Contract, architectural review and feasibility report are complete; no critical decisions remain.'},
+ {name:'Infrastructure & Development Environment',short:'Infrastructure',task:'Initialize the repository, development environment, deployment configuration and required service connections.',work:'Prepared the GitHub repository and Vercel deployment configuration. Environment variable names are documented; secrets are not committed.',test:'Repository, build configuration and preview deployment checks pass.'},
+ {name:'Database & Backend Architecture',short:'Database & Backend',task:'Create the database schema, migrations, access policies and backend contracts.',work:'Modeled projects, milestones and task records in Supabase. Applied access policies and tested scoped queries.',test:'Schema migration, ownership boundaries and database contract checks pass.'},
+ {name:'Authentication & Authorization',short:'Authentication',task:'Implement sign-in, one-time email codes, sessions and role-based access.',work:'Added the email code sign-in flow and protected routes. Session handling is scoped to the authenticated user.',test:'Valid sign-in, invalid-code rejection, session handling and protected-route checks pass.'},
+ {name:'Frontend & User Experience',short:'Frontend & UX',task:'Create the approved visual prototype and implement responsive screens.',work:'Implemented responsive application screens based on the visual prototype, with accessible controls and loading states.',test:'Mobile layout, navigation, keyboard controls and form feedback pass.'},
+ {name:'Core Business Logic',short:'Business Logic',task:'Implement project workflows, state transitions and core application rules.',work:'Implemented project creation, milestone state and sequential task execution. Unauthorized transitions are rejected.',test:'Project workflows, state transitions and duplicate-action handling pass.'},
+ {name:'Integrations & Automation',short:'Integrations',task:'Connect approved external services and automate relevant events.',work:'Prepared service adapters and webhook handling for authorized Vercel, Supabase, GitHub and Twilio workflows where required.',test:'Integration contracts, authentication and webhook error handling pass.'},
+ {name:'Monetization & Administration',short:'Monetization',task:'Implement approved billing, entitlements and administration workflows.',work:'Prepared sandbox billing and administration controls. Entitlements and access checks are enforced on the backend.',test:'Sandbox checkout, entitlement updates and admin access checks pass.'},
+ {name:'Security, Testing & Optimization',short:'Security & Testing',task:'Review security, run regression tests and optimize reliability and accessibility.',work:'Reviewed access boundaries, input validation and performance; resolved the documented regression issues within scope.',test:'Security and regression acceptance checks pass in the simulated test suite.'},
+ {name:'Production Launch & Operations',short:'Production Launch',task:'Prepare release, production checks, monitoring and rollback procedures.',work:'Prepared release notes, deployment checklist and monitoring configuration. Production authorization would be required in a real project.',test:'Release readiness, smoke tests and operational checklist pass in the prototype.'}
+];
+const make=(agent,label,prompt,reply,extra={})=>({agent,label,prompt,reply,...extra});
+function roadmap(){
+  const result= [
+    {...make('Claude','Begin discovery','Review the sample project brief. Establish objectives, user journeys and unresolved requirements.','Linear Prompt Machine will guide SaaS development through verified milestones. The sample project uses Next.js, Supabase, GitHub and Vercel. Core requirements and assumptions are documented.'),m:0},
+    {...make('Manus','Research requirements','Research comparable development tools and external dependencies relevant to the agreed project brief.','Sample research complete: the project needs persistent workflow state, independent acceptance testing and supported service integrations. External service access must be authorized.'),m:0},
+    {...make('Claude','Generate Master Blueprint','Use the approved discovery and research to generate the Master Blueprint, Seed Contract, architecture and functional requirements. Do not write code.','Master Blueprint and Seed Contract drafted. Scope, data ownership, architecture, milestones and verification boundaries are documented.'),m:0},
+    {...make('Gemini','Review architecture','Review the Master Blueprint and Seed Contract for privacy, architectural consistency and technical feasibility.','Review complete. Require project-level data isolation, server-side authorization and explicit approval for production operations. The contract incorporates these conditions.'),m:0},
+    {...make('Codex','Assess feasibility','Assess implementation feasibility of the approved architecture without writing application code.','The proposed stack is feasible. Repository, deployment, database and authentication dependencies are identified. No application code was written.'),m:0},
+    {...make('Manus','Verify engineering contract','Check every Milestone #1 acceptance criterion against the blueprint, Seed Contract, review and feasibility evidence.',''+milestones[0].test,{verified:true}),m:0}
+  ];
+  for(let m=1;m<milestones.length;m++){
+    const num=m+1, d=milestones[m];
+    result.push({...make('Gemini','Generate Master Prompt #'+num,'Manus tested and verified Milestone #'+m+'. Generate the Master Prompt for Milestone #'+num+' only. Include scope, out-of-bounds requirements and acceptance criteria.','Master Prompt #'+num+' — '+d.name+'. '+d.task+' Advance only after independent verification.'),m});
+    if(m===4) result.push({...make('Claude','Create visual prototype','Generate a responsive UI prototype for this milestone using the approved architecture and visual requirements.','Prototype ready: responsive layout, accessible navigation, clear loading states and the approved visual design. Codex may now implement these screens.'),m});
+    result.push({...make('Codex','Paste to Codex','Execute Master Prompt #'+num+' within the approved boundaries. '+d.task,d.work),m});
+    if(m===2){
+      result.push({...make('Manus','Test with Manus','Run independent database acceptance tests and return VERIFIED only if every check passes.','One simulated check failed: a cross-project read was not rejected by an access policy. The milestone remains locked.',{failed:true}),m});
+      result.push({...make('Codex','Resolve access-policy issue','Correct only the access-policy failure identified by Manus. Preserve the existing schema and scope.','Applied the minimal access-policy correction and prepared evidence for independent retesting.'),m});
+      result.push({...make('Manus','Retest with Manus','Repeat the access-policy test and the complete Milestone #3 acceptance checks. Return VERIFIED only if all pass.',d.test,{verified:true}),m});
+    }else result.push({...make('Manus','Test with Manus','Independently test Milestone #'+num+' against its acceptance criteria. Return VERIFIED only if all required checks pass.',d.test,{verified:true}),m});
+  }
+  return result;
+}
+const workflow=roadmap(), $=id=>document.getElementById(id);
+const cards=[], feeds=[];
+let active=0,index=0,verified=0,busy=false,unread=0,log=[],holdTimer=null,holding=false,suppressClick=false,holdStart=null,toastTimer,activeSheet='',learnWasFocus=null;
+names.forEach((name,i)=>{
+ const a=A[name],el=document.createElement('section');
+ el.className='card';el.setAttribute('aria-label',name+' workspace');
+ el.innerHTML='<div class="ch"><div class="orb" style="background:'+a.color+'">'+a.glyph+'</div><div><b>'+name+'</b><small>'+a.role+'</small></div><span class="live"><i></i><span class="liveText">Ready</span></span></div><div class="feed" role="log" aria-live="polite"></div><div class="cf">Orchestrated by NickBot</div>';
+ $('stage').append(el);cards.push(el);feeds.push(el.querySelector('.feed'));
+});
+function showAgent(i){
+ active=i;
+ cards.forEach((el,k)=>{
+  const pos=(k-i+names.length)%names.length;
+  el.dataset.pos=pos===0?'0':pos===1?'1':pos===names.length-1?'-1':'hidden';
+  el.inert=k!==i;el.setAttribute('aria-hidden',String(k!==i));
+  el.querySelector('.liveText').textContent=k===i&&busy?'Working':'Ready';
+ });
+}
+function add(i,who,message,flag){
+ const el=document.createElement('div');el.className='m'+(who==='NickBot'?' handoff':'');
+ const av=document.createElement('div');av.className='av';av.style.background=A[who].color;av.textContent=A[who].glyph;
+ const b=document.createElement('div');b.className='bub';
+ const em=document.createElement('em');em.textContent=who==='NickBot'?'NickBot · automated handoff':who;b.append(em,document.createTextNode(message));
+ if(flag){const tag=document.createElement('span');tag.className='completion';tag.textContent=flag;if(flag==='ISSUE FOUND'){tag.style.color='var(--amber)';tag.style.background='color-mix(in srgb,var(--amber) 15%,transparent)'}b.append(document.createElement('br'),tag);}
+ el.append(av,b);feeds[i].append(el);feeds[i].scrollTop=feeds[i].scrollHeight;
+}
+function spinner(i){
+ const el=document.createElement('div');el.className='spinner-wrap';el.setAttribute('role','status');el.innerHTML='<div class="spinner" aria-hidden="true"></div><span>'+names[i]+' is working…</span>';feeds[i].append(el);feeds[i].scrollTop=feeds[i].scrollHeight;return el;
+}
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function current(){return workflow[Math.min(index,workflow.length-1)]}
+function render(){
+ const x=current(),complete=index===workflow.length, n=complete?9:x.m;
+ $('sub').textContent=complete?'All 10 milestones verified':'Milestone '+(n+1)+' · '+milestones[n].short;
+ $('progressFill').style.width=(verified*10)+'%';document.querySelector('.progress').setAttribute('aria-valuenow',verified);
+ $('steps').replaceChildren(...milestones.map((m,i)=>{const e=document.createElement('i');e.className=i<verified?'done':(i===n&&!complete?'on':'');e.title=(i+1)+'. '+m.name;return e}));
+ $('lab').textContent=complete?'Development complete':busy?'Working with '+x.agent+'…':x.label;
+ $('hint').textContent=complete?'Tap to review your journey':busy?'Hold to learn while this runs':'Ready · '+x.agent+' · '+verified+'/10 milestones verified';
+ $('magic').setAttribute('aria-disabled',String(busy));
+ document.body.dataset.busy=String(busy);
+ if(activeSheet==='road')renderRoad();
+ if($('learn').classList.contains('on'))setLearnContext();
+}
+function notify(title,message){
+ log.unshift({title,message,unread:true});unread++;badge();toast(title);
+ if(activeSheet==='notifications')renderNotifications();
+}
+function badge(){$('badge').textContent=unread;$('badge').hidden=!unread}
+function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').classList.add('on');toastTimer=setTimeout(()=>$('toast').classList.remove('on'),2400)}
+async function advance(){
+ if(busy||$('learn').classList.contains('on')||activeSheet)return;
+ if(index===workflow.length){openSheet('road');return}
+ const x=current();busy=true;showAgent(names.indexOf(x.agent));render();
+ await sleep(300);
+ add(active,'NickBot',x.prompt);
+ const running=spinner(active);
+ await sleep(1450);
+ running.remove();add(active,x.agent,x.reply,x.verified?'VERIFIED':x.failed?'ISSUE FOUND':null);
+ if(x.verified){verified=x.m+1;notify('Milestone '+(x.m+1)+' verified',milestones[x.m].name+' · acceptance checks passed in the prototype.')}
+ if(x.failed)notify('Milestone '+(x.m+1)+' needs a correction','Manus reported a simulated access-policy issue. Codex will make the minimal fix.');
+ index++;busy=false;showAgent(active);render();
+ if(index===workflow.length)notify('Development journey complete','All 10 simulated milestones have been verified.');
+}
+function clearHold(){clearTimeout(holdTimer);holdTimer=null;holding=false;$('magic').classList.remove('holding')}
+$('magic').addEventListener('pointerdown',e=>{
+ if(e.button!==0)return;suppressClick=false;holding=true;holdStart={x:e.clientX,y:e.clientY};$('magic').classList.add('holding');
+ holdTimer=setTimeout(()=>{suppressClick=true;clearHold();openLearning()},650);
+});
+$('magic').addEventListener('pointermove',e=>{
+ if(holding&&holdStart&&Math.hypot(e.clientX-holdStart.x,e.clientY-holdStart.y)>18){suppressClick=true;clearHold()}
+});
+for(const event of ['pointerup','pointercancel','pointerleave'])$('magic').addEventListener(event,()=>clearHold());
+$('magic').addEventListener('contextmenu',e=>e.preventDefault());
+$('magic').addEventListener('click',()=>{if(suppressClick){suppressClick=false;return}advance()});
+$('magic').addEventListener('keydown',e=>{if(e.key===' '&&!e.repeat){holdTimer=setTimeout(()=>{suppressClick=true;openLearning()},650)}});
+$('magic').addEventListener('keyup',()=>clearHold());
+
+function openSheet(which){
+ if($('learn').classList.contains('on'))return;
+ activeSheet=which;$('sheet').inert=false;$('sheet').classList.add('on');$('veil').classList.add('on');
+ $('sheetTitle').textContent=which==='road'?'Engineering roadmap':'Notifications';
+ if(which==='road')renderRoad();else{renderNotifications();unread=0;badge();log.forEach(x=>x.unread=false)}
+ $('closeSheet').focus();
+}
+function closeSheet(){
+ const last=activeSheet;activeSheet='';$('sheet').classList.remove('on');$('veil').classList.remove('on');$('sheet').inert=true;(last==='road'?$('roadBtn'):$('bell')).focus();
+}
+function renderNotifications(){
+ const body=$('sheetBody');body.replaceChildren();
+ if(!log.length){const p=document.createElement('p');p.className='sheetdesc';p.textContent='Milestone verification and issues will appear here.';body.append(p)}
+ for(const item of log){
+  const row=document.createElement('div');row.className='nt'+(item.unread?' u':'');
+  const av=document.createElement('div');av.className='av';av.style.background=A.NickBot.color;av.textContent='✦';
+  const content=document.createElement('div'),b=document.createElement('b'),p=document.createElement('p');b.textContent=item.title;p.textContent=item.message;content.append(b,p);row.append(av,content);body.append(row);
+ }
+}
+function renderRoad(){
+ const body=$('sheetBody');body.replaceChildren();
+ const desc=document.createElement('p');desc.className='sheetdesc';desc.textContent=verified+' of 10 milestones verified · one active task at a time';body.append(desc);
+ const road=document.createElement('div');road.className='road';
+ milestones.forEach((m,i)=>{const row=document.createElement('div');row.className='roadrow'+(i<verified?' done':i===current().m?' active':'');const n=document.createElement('span');n.textContent=String(i+1).padStart(2,'0');const title=document.createElement('b');title.textContent=m.name;const state=document.createElement('small');state.textContent=i<verified?'✓ Verified':i===current().m?'Active':'Locked';row.append(n,title,state);road.append(row)});
+ body.append(road);const restart=document.createElement('button');restart.className='restart';restart.textContent='Restart prototype';restart.disabled=busy;restart.onclick=()=>{if(!busy){closeSheet();reset()}};body.append(restart);
+}
+$('roadBtn').onclick=()=>openSheet('road');$('bell').onclick=()=>openSheet('notifications');$('closeSheet').onclick=closeSheet;$('veil').onclick=closeSheet;
+function setLearnContext(){
+ const x=current();$('learnContext').textContent=index===workflow.length?'Context: all 10 simulated milestones verified.':'Context: Milestone '+(x.m+1)+' · '+milestones[x.m].name+' · '+(busy?'Running: ':'Next action: ')+x.agent+' — '+x.label;
+}
+function openLearning(){
+ if(activeSheet||$('learn').classList.contains('on'))return;
+ learnWasFocus=document.activeElement;$('learn').inert=false;$('learn').classList.add('on');setLearnContext();
+ if(!$('learnFeed').children.length)learnMessage('answer','Ask me about the current milestone, the tools being used, or the meaning of an engineering decision. This learning window will not change or advance your project.');
+ const suggestions=['What is happening right now?','Why do we verify each milestone?','What is Supabase?'];$('suggestions').replaceChildren(...suggestions.map(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>ask(q);return b}));
+ $('closeLearn').focus();
+}
+function closeLearning(){$('learn').classList.remove('on');$('learn').inert=true;if(learnWasFocus&&document.contains(learnWasFocus))learnWasFocus.focus();else $('magic').focus()}
+$('closeLearn').onclick=closeLearning;$('learn').addEventListener('click',e=>{if(e.target===$('learn'))closeLearning()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('learn').classList.contains('on'))closeLearning();else if(activeSheet)closeSheet()}if(e.key.toLowerCase()==='h'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)&&!activeSheet)openLearning()});
+function learnMessage(type,message){const e=document.createElement('div');e.className=type;e.textContent=message;$('learnFeed').append(e);$('learnFeed').scrollTop=$('learnFeed').scrollHeight}
+function explain(question){
+ const q=question.toLowerCase(),x=current(),m=milestones[x.m];
+ if(/rls|row.level|access.policy|cross.project/.test(q))return 'Row Level Security limits which database rows a user can access. Here it helps keep each project private. In the simulated Milestone 3, Manus deliberately finds an access-policy issue, then verifies Codex’s correction before development can advance.';
+ if(/supabase|database/.test(q))return 'Supabase provides a PostgreSQL database, authentication and backend services. Magical’s sample architecture uses it to store projects, milestones and their permissions. The schema and access policies are tested before frontend work proceeds.';
+ if(/vercel|deploy|hosting/.test(q))return 'Vercel hosts and deploys the web app. A connected GitHub repository can trigger preview builds; a real production deployment would need the necessary permissions and authorization.';
+ if(/github|repo|git\b/.test(q))return 'GitHub stores source code and its history. Codex can implement milestones in an authorized repository, while commits and checks preserve a traceable record of changes.';
+ if(/twilio|sms/.test(q))return 'Twilio can provide messaging and communication APIs when a project needs them. Credentials, costs, supported countries and consent requirements must be considered before integrating it.';
+ if(/stripe|billing|payment|monet/.test(q))return 'Billing is intentionally delayed until the monetization milestone. A real implementation would use an approved payment integration, sandbox tests and verified server-side entitlement updates.';
+ if(/seed contract|blueprint|master prompt/.test(q))return 'The Master Blueprint describes what the application is and how it should work. The Seed Contract defines its engineering boundaries and acceptance criteria. Gemini uses these approved documents to generate one actionable Master Milestone Prompt at a time.';
+ if(/auth|otp|code|magic link|sign.in/.test(q))return 'Authentication establishes who a user is. Authorization determines what that verified user is allowed to do. The sample project uses a one-time email code and protected routes, then tests both successful login and denied access.';
+ if(/verify|verified|verification|test|manus|reject|fail/.test(q))return 'Manus independently evaluates the milestone against its acceptance criteria. VERIFIED unlocks the next milestone. A failed check instead sends the precise issue back to Codex for correction and retesting. The prototype includes a simulated failure in Milestone 3 to demonstrate this.';
+ if(/nickbot|chatgpt|orchestr/.test(q))return 'NickBot — powered conceptually by ChatGPT — is the invisible orchestrator. It selects the next agent, composes the handoff prompt and controls the Magical Button. It has no separate chat window for the human.';
+ if(/claude|design|prototype|frontend|ui/.test(q))return 'Claude prepares architecture and functional requirements during planning and visual prototypes when design is needed. Codex then implements the approved design rather than inventing new screens outside the milestone.';
+ if(/gemini|prompt|planning/.test(q))return 'Gemini reviews architectural decisions and turns each verified milestone into the next tightly scoped engineering prompt. It defines the goal, boundaries and acceptance checks.';
+ if(/codex|implement|software engineer/.test(q))return 'Codex implements the approved engineering assignment, using authorized tools and infrastructure. During Milestone 1 it only assesses feasibility, without writing application code.';
+ if(/api|integration|webhook/.test(q))return 'An API is a structured way for software systems to communicate. A webhook is a service sending an event to another system. Integrations need authentication, error handling, and tests before they can be trusted.';
+ if(/what|why|how|current|happening|explain|milestone/.test(q))return index===workflow.length?'The simulated development journey is complete. All ten milestones have passed their sample acceptance checks. No actual application was deployed.':'The project is currently in Milestone '+(x.m+1)+', '+m.name+'. '+m.task+' The '+(busy?'active':'next')+' agent is '+x.agent+'; its task is: '+x.prompt+' The work is authorized one step at a time.';
+ return 'This offline prototype offers educational explanations about the simulated workflow, rather than live Perplexity search. Ask about the current milestone, Supabase, Vercel, GitHub, authentication, agents or verification.';
+}
+function ask(q){q=q.trim();if(!q)return;learnMessage('question',q);$('question').value='';learnMessage('answer',explain(q))}
+$('ask').addEventListener('submit',e=>{e.preventDefault();ask($('question').value)});
+function reset(){
+ index=0;verified=0;busy=false;unread=0;log=[];feeds.forEach(f=>f.replaceChildren());$('learnFeed').replaceChildren();badge();
+ add(0,'Claude','The sample Linear Prompt Machine brief is ready. Click the Magical Button to begin product discovery.');
+ add(1,'Gemini','Ready to review the approved architecture and prepare milestone prompts.');
+ add(2,'Codex','Ready for the authorized engineering assignment. No application code will be written during Milestone 1.');
+ add(3,'Manus','Ready to research requirements and independently verify milestones.');
+ showAgent(0);render();
+}
+reset();
+</script>
+</body>
+</html>
